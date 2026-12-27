@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121121">
+<title>스텔라 카페 에디터 · 네이버 카페 글쓰기 도우미</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --bg: #11101d;
+  --bg-glow-1: rgba(167, 139, 250, 0.14);
+  --bg-glow-2: rgba(94, 234, 212, 0.08);
+  --surface: #1a182e;
+  --surface-2: #23203d;
+  --line: rgba(203, 194, 240, 0.13);
+  --line-strong: rgba(180, 155, 255, 0.32);
+  --text: #f3f1fb;
+  --muted: #a8a2c2;
+  --faint: #746e91;
+  --accent: #b49bff;
+  --accent-soft: rgba(180, 155, 255, 0.16);
+  --mint: #5eead4;
+  --mint-soft: rgba(94, 234, 212, 0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --bad: #fb7185;
+  --bad-soft: rgba(251, 113, 133, 0.14);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --max: 1140px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(900px 420px at 12% -5%, var(--bg-glow-1), transparent 65%),
+    radial-gradient(700px 380px at 90% 5%, var(--bg-glow-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  min-height: 100vh;
+}
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(14px);
+  background: rgba(17, 16, 29, 0.82);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.brand-star {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #8b6ff5, #5eead4);
+  color: #11101d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+}
+.nav {
+  display: flex;
+  gap: 6px;
+  height: 100%;
+  align-items: center;
+}
+.nav button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 10px;
+  transition: background 140ms ease, color 140ms ease;
+  white-space: nowrap;
+}
+.nav button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.nav button.active {
+  color: var(--text);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(180, 155, 255, 0.3);
+}
+
+main {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+/* Compact Hero */
+.hero {
+  border-radius: var(--r-lg);
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  background: linear-gradient(125deg, rgba(139, 111, 245, 0.16), rgba(30, 27, 54, 0.92) 55%, rgba(94, 234, 212, 0.1));
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mint);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.hero h1 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.hero-stats {
+  display: flex;
+  gap: 10px;
+}
+.stat-pill {
+  background: rgba(17, 16, 29, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align: right;
+  min-width: 88px;
+}
+.stat-pill small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.stat-pill b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill.mint b { color: var(--mint); }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card + .card { margin-top: 18px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Inputs */
+.field {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 15px;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(180, 155, 255, 0.16);
+}
+.field::placeholder { color: var(--faint); }
+textarea.field {
+  min-height: 360px;
+  resize: vertical;
+  line-height: 1.68;
+}
+
+/* Buttons & Chips */
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 140ms ease;
+}
+.chip:hover { color: var(--text); border-color: var(--line-strong); }
+.chip.on {
+  background: var(--accent-soft);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
+}
+.btn:hover { border-color: var(--line-strong); background: #2b2749; }
+.btn:active { transform: scale(0.98); }
+.btn.sm { padding: 7px 11px; font-size: 13px; }
+.btn.primary {
+  background: linear-gradient(135deg, #9d82fa, #7d63e6);
+  border-color: transparent;
+  color: #fff;
+  flex: 1;
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.mint {
+  background: var(--mint-soft);
+  border-color: rgba(94, 234, 212, 0.35);
+  color: var(--mint);
+}
+
+/* Coach Panel */
+.score-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: rgba(17, 16, 29, 0.45);
+  border: 1px solid var(--line);
+}
+.score-num {
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.score-num span { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+.coach-list { display: flex; flex-direction: column; gap: 9px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+.coach-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.coach-item.bad { border-left: 3px solid var(--bad); }
+.coach-item.warn { border-left: 3px solid var(--warn); }
+.coach-item.ok { border-left: 3px solid var(--mint); }
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.ok { background: var(--mint-soft); color: var(--mint); }
+.coach-msg { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* Naver Cafe Preview */
+.cafe-box {
+  background: #141324;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 22px 20px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.78;
+  min-height: 200px;
+}
+.cafe-box.left { text-align: left; }
+.cafe-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
+.cafe-hr { height: 1px; background: var(--line-strong); margin: 16px auto; width: 88%; opacity: 0.55; }
+.cafe-tag {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.cafe-line { margin: 0; min-height: 0.7em; }
+
+/* Upload / Canvas */
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 124px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1.5px dashed var(--line-strong);
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 20px;
+  text-align: center;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.drop:hover { background: #292547; border-color: var(--accent); }
+.drop input { display: none; }
+.canvas-wrap {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: #0d0c18;
+  border: 1px solid var(--line);
+}
+canvas { display: block; width: 100%; height: auto; }
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.swatch {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.swatch-box { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; }
+.swatch-hex { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.slider-item { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.slider-item b { color: var(--text); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* Status & Toast */
+.status { font-size: 13px; color: var(--mint); min-height: 18px; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--accent);
+  color: #11101d;
+  font-weight: 750;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 10px; }
+  .nav { width: 100%; overflow-x: auto; }
+  .hero { padding: 18px; }
+  .hero-stats { width: 100%; }
+  .stat-pill { flex: 1; text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <span class="brand-star">✦</span>
+      <span>스텔라 카페 에디터</span>
+    </div>
+    <nav class="nav" role="tablist">
+      <button class="active" data-tab="write">글 작성 · 코치</button>
+      <button data-tab="palette">색감 팔레트</button>
+      <button data-tab="crop">이미지 변환</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="hero-tag">✦ STELLA CAFE STUDIO</div>
+      <h1>카페 글 올리기 전에, 한 번에 다듬어 보세요</h1>
+      <p>맞춤법·반복 표현 검사부터 글쓰기 조언, 티저 색감 팔레트, 오류 없는 카페용 PNG 변환까지 무료로 바로 쓸 수 있어요.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <small>글자 수</small>
+        <b id="stat-chars">0</b>
+      </div>
+      <div class="stat-pill mint">
+        <small>완성도</small>
+        <b id="stat-score">100점</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: WRITE & COACH -->
+  <section class="panel active" id="panel-write">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">본문 작성</h2>
+          <div class="chips" id="tpl-chips">
+            <button class="chip on" data-tpl="predict">신의상 예측</button>
+            <button class="chip" data-tpl="review">방송 후기</button>
+            <button class="chip" data-tpl="empty">새 글</button>
+          </div>
+        </div>
+        <input class="field" id="post-title" type="text" placeholder="제목을 입력하세요 (예: 깨달아버린 후야 신의상 예측)">
+        <textarea class="field" id="post-body" placeholder="여기에 카페에 올릴 글을 적어 보세요. 입력하는 즉시 오른쪽에서 맞춤법과 가독성을 점검해 드려요."></textarea>
+        <div class="row">
+          <button class="btn sm mint" id="btn-fix">맞춤법·기호 한 번에 정리</button>
+          <button class="btn sm" id="btn-hr">구분선</button>
+          <button class="btn sm" id="btn-add">*추가*</button>
+          <button class="btn sm" id="btn-src">출처</button>
+        </div>
+        <div class="status" id="fix-status"></div>
+        <div class="row">
+          <button class="btn primary" id="btn-copy">제목·본문 한 번에 복사</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">맞춤법 · 카페 글 코치</h2>
+            <span class="hint" id="coach-summary">실시간 점검 중</span>
+          </div>
+          <div class="score-box">
+            <div>
+              <div style="font-weight:700;font-size:14px;">업로드 준비 점수</div>
+              <div class="hint" id="coach-sub">오타·반복 표현·제목·가독성 기준</div>
+            </div>
+            <div class="score-num" id="coach-score">100<span>점</span></div>
+          </div>
+          <div class="coach-list" id="coach-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">네이버 카페 미리보기</h2>
+            <div class="chips">
+              <button class="chip on" id="align-center">가운데</button>
+              <button class="chip" id="align-left">왼쪽</button>
+            </div>
+          </div>
+          <div class="cafe-box" id="preview"></div>
+          <p class="hint">붙여넣은 뒤 맨 위 사진에 마우스를 올려 초록색 <b>대표</b> 버튼을 누르시면 목록 썸네일로 잡혀요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PALETTE -->
+  <section class="panel" id="panel-palette">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">티저 색감 5색 팔레트 뽑기</h2>
+          <p class="hint">불필요한 장식 없이 깔끔한 5색 스트립 + HEX 코드 PNG로 저장해 카페 글에 바로 붙일 수 있어요.</p>
+        </div>
+        <div class="chips" id="pal-mode">
+          <button class="chip on" data-mode="bright">밝은 글씨·포인트</button>
+          <button class="chip" data-mode="all">사진 전체</button>
+        </div>
+      </div>
+      <label class="drop" for="pal-file">
+        티저·일러스트 사진 올리기
+        <span class="hint">서버에 전송되지 않고 브라우저 안에서만 바로 분석해요</span>
+        <input id="pal-file" type="file" accept="image/*">
+      </label>
+      <div class="canvas-wrap" id="pal-canvas-wrap" style="display:none;">
+        <canvas id="pal-canvas"></canvas>
+      </div>
+      <div class="swatches" id="pal-swatches" style="display:none;"></div>
+      <div class="row" id="pal-actions" style="display:none;">
+        <a class="btn primary" id="pal-download" download="stella_palette.png">깔끔한 팔레트 PNG 저장</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: IMAGE CROP & CONVERT -->
+  <section class="panel" id="panel-crop">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">캡처 여백 자르기 · 카페 오류 방지 PNG 변환</h2>
+          <p class="hint">유튜브 위아래 UI나 검은 여백을 자르고, 네이버 카페 '파일 전송 오류'가 나지 않는 표준 PNG로 변환해요.</p>
+        </div>
+        <button class="btn sm mint" id="btn-auto-crop">검은 테두리 자동 자르기</button>
+      </div>
+      <label class="drop" for="crop-file">
+        캡처 사진 선택하기
+        <span class="hint">JPG · WEBP · PNG → 가벼운 카페용 표준 PNG</span>
+        <input id="crop-file" type="file" accept="image/*">
+      </label>
+      <div id="crop-ui" style="display:none;flex-direction:column;gap:14px;">
+        <div class="canvas-wrap">
+          <canvas id="crop-canvas"></canvas>
+        </div>
+        <div class="sliders">
+          <label class="slider-item">위 자르기 <b id="lbl-top">0%</b><input id="sl-top" type="range" min="0" max="45" value="0"></label>
+          <label class="slider-item">아래 자르기 <b id="lbl-bot">0%</b><input id="sl-bot" type="range" min="0" max="45" value="0"></label>
+          <label class="slider-item">왼쪽 자르기 <b id="lbl-left">0%</b><input id="sl-left" type="range" min="0" max="40" value="0"></label>
+          <label class="slider-item">오른쪽 자르기 <b id="lbl-right">0%</b><input id="sl-right" type="range" min="0" max="40" value="0"></label>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <span class="hint" id="crop-size-info">원본 크기 확인 중</span>
+          <a class="btn primary" id="crop-download" download="stella_cafe_image.png" style="flex:0 0 auto;padding:10px 22px;">표준 PNG 저장</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>비공식 · 비영리 팬 제작 유틸리티 · 스텔라이브 공식 서비스가 아닙니다.</span>
+  <span>작성하신 글과 올린 이미지는 서버에 저장되지 않고 기기 안에서만 처리됩니다.</span>
+</footer>
+
+<div class="toast" id="toast">완료했어요!</div>
+
+<script>
+const DEFAULT_TITLE = '깨달아버린 후야 신의상 예측';
+const DEFAULT_BODY = `안녕하세요!
+후야 신의상 예측 하나 남기고 갑니다.
+
+────────
+
+첫 번째, 티저 배경부터 한국 전통 요소가 가득하네요.
+모서리를 보면 한옥 창살이랑 매화가 있고 위쪽에는 매듭 노리개가 있습니다.
+가운데 창틀이랑 배경 분위기까지 보면 이번엔 한복일 것 같네요!
+
+[티저 사진 첨부 - 대표 설정]
+
+────────
+
+두 번째, 날짜까지 딱 맞아요.
+공개 30일이면 새해 직전이라 내기 좋은 타이밍 같아요.
+
+[캘린더 사진 첨부]
+
+색깔은 NEW OUTFIT 글씨에서 뽑아 보니까 딱 이런 연보라~보라 톤이 나오더라고요.
+색감 자체가 좋아서 이 중에서 예쁜 한복 나올 것 같네요!
+
+[팔레트 사진 첨부]
+
+────────
+
+*추가*
+1차 신의상(수영복) 때도 바탕은 단순하게, 장식은 화려하게 갔던 걸 보면
+이번에도 한복에 매듭이나 나비 장식으로 포인트 줄 것 같은 기분이 드네요!
+
+[1차 신의상 사진 첨부]
+
+저는 이렇게 예상해 봤는데 다들 어떻게 보시나요? 30일 공개가 너무 기대되네요!
+저의 예상은 여기까지입니다.`;
+
+const TEMPLATES = {
+  predict: { title: DEFAULT_TITLE, body: DEFAULT_BODY },
+  review: {
+    title: '오늘 방송 너무 재밌었네요',
+    body: `안녕하세요!
+오늘 방송 보고 짧게 후기 남기고 갑니다.
+
+[방송 캡처 사진 첨부 - 대표 설정]
+
+────────
+
+제일 기억에 남는 장면은 여기였어요.
+다들 오늘 방송 어떻게 보셨나요?`
+  },
+  empty: { title: '', body: '' }
+};
+
+const SPELL_RULES = [
+  { re: /。/g, rep: '.', label: '전각 마침표 (。→ .)', kind: 'bad', tip: '일본어 전각 마침표가 섞여 있어요. 일반 마침표(.)로 바꾸는 게 깔끔해요.' },
+  { re: /（/g, rep: '(', label: '전각 괄호 (（→ ()', kind: 'bad', tip: '일반 괄호로 바꾸면 모바일에서도 간격이 일정해요.' },
+  { re: /）/g, rep: ')', label: '전각 괄호 (）→ ))', kind: 'bad', tip: '일반 괄호로 바꾸면 모바일에서도 간격이 일정해요.' },
+  { re: /\u00a0/g, rep: ' ', label: '특수 공백 정리', kind: 'warn', tip: '복사할 때 딸려온 특수 공백이 줄바꿈을 어긋나게 할 수 있어요.' },
+  { re: /뜯어보았스비낟/g, rep: '뜯어보았습니다', label: '오타 (뜯어보았스비낟)', kind: 'bad', tip: '"뜯어보았습니다"로 고치세요.' },
+  { re: /줄 거 같은/g, rep: '줄 것 같은', label: '표기 (줄 거 같은 → 줄 것 같은)', kind: 'warn', tip: '게시글은 "줄 것 같은"이 훨씬 자연스러워요.' },
+  { re: /갈 거 같은/g, rep: '갈 것 같은', label: '표기 (갈 거 같은 → 갈 것 같은)', kind: 'warn', tip: '"갈 것 같은"이 맞춤법에 맞아요.' },
+  { re: /될 거 같은/g, rep: '될 것 같은', label: '표기 (될 거 같은 → 될 것 같은)', kind: 'warn', tip: '"될 것 같은"이 맞춤법에 맞아요.' },
+  { re: /인 거 같은/g, rep: '인 것 같은', label: '표기 (인 거 같은 → 인 것 같은)', kind: 'warn', tip: '"인 것 같은"이 맞춤법에 맞아요.' },
+  { re: /할 거 같/g, rep: '할 것 같', label: '표기 (할 거 같 → 할 것 같)', kind: 'warn', tip: '"할 것 같"이 더 단정해 보여요.' },
+  { re: /됬/g, rep: '됐', label: '맞춤법 (됬 → 됐)', kind: 'bad', tip: '"되어"의 준말 과거형은 "됐"이에요.' },
+  { re: /안되(요|네|는|서|면|겠)/g, rep: '안 돼$1', label: '맞춤법 (안되 → 안 돼)', kind: 'bad', tip: '"안 되-"가 어색할 땐 "안 돼"가 맞아요.' },
+  { re: /금새/g, rep: '금세', label: '맞춤법 (금새 → 금세)', kind: 'bad', tip: '"금시에"의 준말이라 "금세"가 맞아요.' },
+  { re: /몇일/g, rep: '며칠', label: '맞춤법 (몇일 → 며칠)', kind: 'bad', tip: '항상 "며칠"로 적어요.' },
+  { re: /어떡게/g, rep: '어떻게', label: '맞춤법 (어떡게 → 어떻게)', kind: 'bad', tip: '방법을 물을 땐 "어떻게"가 맞아요.' },
+  { re: /웬지/g, rep: '왠지', label: '맞춤법 (웬지 → 왠지)', kind: 'bad', tip: '이유를 모를 땐 "왠지"가 맞아요.' },
+  { re: /할께/g, rep: '할게', label: '맞춤법 (할께 → 할게)', kind: 'warn', tip: '"할게"가 맞는 표기예요.' },
+  { re: /갈께/g, rep: '갈게', label: '맞춤법 (갈께 → 갈게)', kind: 'warn', tip: '"갈게"가 맞는 표기예요.' },
+  { re: /볼께/g, rep: '볼게', label: '맞춤법 (볼께 → 볼게)', kind: 'warn', tip: '"볼게"가 맞는 표기예요.' },
+  { re: /같에요/g, rep: '같아요', label: '맞춤법 (같에요 → 같아요)', kind: 'bad', tip: '"같아요"가 맞아요.' },
+];
+
+const REPEAT_STEMS = [
+  ['예쁘', '한 줄에 "예쁘-" 표현이 반복돼요. 한쪽을 "좋아서 / 잘 어울려서"로 바꿔 보세요.'],
+  ['같', '"~같아요/~같은"이 여러 번 보여요. 근거가 확실한 문장은 "~입니다/~보여요"로 쓰면 더 힘 있어요.'],
+  ['진짜', '"진짜"가 자주 나와요. "정말 / 확실히 / 꽤"로 섞어 쓰면 더 자연스러워요.'],
+  ['완전', '"완전"이 여러 번 반복돼요. 한두 번만 남겨 두면 포인트가 더 살아요.'],
+];
+const MEMBERS = ['칸나','유니','히나','시로','리제','타비','부키','린','나나','리코','토아','랑','히요리','후야','메리'];
+
+const $ = (s) => document.querySelector(s);
+const toast = (msg) => {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.remove('show'), 1800);
+};
+
+// Navigation
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('#panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+const titleEl = $('#post-title');
+const bodyEl = $('#post-body');
+try {
+  titleEl.value = localStorage.getItem('stella_cafe_title') ?? DEFAULT_TITLE;
+  bodyEl.value = localStorage.getItem('stella_cafe_body') ?? DEFAULT_BODY;
+} catch {
+  titleEl.value = DEFAULT_TITLE;
+  bodyEl.value = DEFAULT_BODY;
+}
+
+function renderPreview() {
+  const box = $('#preview');
+  box.innerHTML = '';
+  if (titleEl.value.trim()) {
+    const t = document.createElement('div');
+    t.className = 'cafe-title';
+    t.textContent = titleEl.value.trim();
+    box.appendChild(t);
+  }
+  for (const raw of bodyEl.value.split('\n')) {
+    const line = raw.trim();
+    if (/^[─━\-]{4,}$/.test(line)) {
+      const hr = document.createElement('div');
+      hr.className = 'cafe-hr';
+      box.appendChild(hr);
+    } else if (/^\[.+\]$/.test(line)) {
+      const tag = document.createElement('div');
+      tag.className = 'cafe-tag';
+      tag.textContent = line;
+      box.appendChild(tag);
+    } else {
+      const p = document.createElement('p');
+      p.className = 'cafe-line';
+      p.textContent = raw || ' ';
+      box.appendChild(p);
+    }
+  }
+}
+
+function analyzePost() {
+  const title = titleEl.value.trim();
+  const body = bodyEl.value;
+  const items = [];
+  let score = 100;
+
+  for (const r of SPELL_RULES) {
+    if (r.re.test(body) || r.re.test(title)) {
+      score -= r.kind === 'bad' ? 8 : 4;
+      items.push({
+        title: r.label,
+        badge: r.kind === 'bad' ? '수정 추천' : '다듬기',
+        kind: r.kind,
+        msg: r.tip,
+        fix: () => {
+          titleEl.value = titleEl.value.replace(r.re, r.rep);
+          bodyEl.value = bodyEl.value.replace(r.re, r.rep);
+          saveAndRender();
+          toast('고쳤어요!');
+        }
+      });
+    }
+  }
+
+  for (const [stem, tip] of REPEAT_STEMS) {
+    const lines = body.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if ((lines[i].match(new RegExp(stem, 'g')) || []).length >= 2) {
+        score -= 4;
+        items.push({ title: `반복 표현 (${i+1}번째 줄 · "${stem}")`, badge: '조언', kind: 'warn', msg: tip });
+        break;
+      }
+    }
+  }
+
+  if (!title) {
+    score -= 15;
+    items.push({ title: '제목이 비어 있어요', badge: '필수', kind: 'bad', msg: '멤버 이름 + 핵심 포인트를 넣으면 목록에서 훨씬 잘 보여요.' });
+  } else if (title.length < 6) {
+    score -= 5;
+    items.push({ title: '제목이 조금 짧아요', badge: '조언', kind: 'warn', msg: '10~22자 정도로 궁금증을 살짝 넣어 보세요.' });
+  } else if (title.length > 34) {
+    score -= 4;
+    items.push({ title: '제목이 길어요 (모바일 잘림 주의)', badge: '조언', kind: 'warn', msg: '핵심 키워드를 앞쪽 25자 안으로 당겨 보세요.' });
+  }
+  if (title && !MEMBERS.some(m => title.includes(m))) {
+    items.push({ title: '제목에 멤버 이름이 없어요', badge: '팁', kind: 'ok', msg: '검색 노출과 팬 유입을 위해 멤버 이름을 넣으면 좋아요.' });
+  }
+
+  const longLines = body.split('\n').filter(l => l.trim().length > 68 && !/^\[/.test(l.trim()));
+  if (longLines.length) {
+    score -= 6;
+    items.push({ title: `긴 문장이 ${longLines.length}개 있어요`, badge: '가독성', kind: 'warn', msg: '모바일에선 2줄 넘어가면 답답해 보여요. 마침표나 쉼표에서 줄을 한 번 나눠 보세요.' });
+  }
+  if (body.length > 140 && !/^[─━\-]{4,}$/m.test(body)) {
+    score -= 4;
+    items.push({ title: '구분선을 넣으면 보기 편해요', badge: '추천', kind: 'warn', msg: '주제가 바뀔 때 구분선을 넣어 보세요.' });
+  }
+  if (body.length > 120 && !/\?/.test(body.slice(-120))) {
+    items.push({ title: '마무리에 질문을 한 줄 넣어 볼까요?', badge: '댓글 팁', kind: 'ok', msg: '"다들 어떻게 보시나요?" 같은 가벼운 질문이 댓글을 부르거든요.' });
+  }
+  if (!items.length) {
+    items.push({ title: '완벽해요! 바로 올려도 좋아요', badge: '통과', kind: 'ok', msg: '맞춤법·가독성·구분선·마무리 질문까지 모두 깔끔해요. 맨 위 사진만 "대표"로 지정해 주세요.' });
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  $('#coach-score').innerHTML = `${score}<span>점</span>`;
+  $('#stat-score').textContent = `${score}점`;
+  $('#stat-chars').textContent = body.replace(/\s/g, '').length.toLocaleString();
+  const issues = items.filter(i => i.kind !== 'ok').length;
+  $('#coach-summary').textContent = issues ? `다듬을 곳 ${issues}개` : '업로드 준비 완료';
+
+  const list = $('#coach-list');
+  list.innerHTML = '';
+  for (const it of items) {
+    const el = document.createElement('div');
+    el.className = `coach-item ${it.kind}`;
+    el.innerHTML = `<div class="coach-head"><span>${it.title}</span><span class="badge ${it.kind}">${it.badge}</span></div><div class="coach-msg">${it.msg}</div>`;
+    if (it.fix) {
+      const b = document.createElement('button');
+      b.className = 'btn sm';
+      b.style.alignSelf = 'flex-start';
+      b.textContent = '이 부분 바로 고치기';
+      b.addEventListener('click', it.fix);
+      el.appendChild(b);
+    }
+    list.appendChild(el);
+  }
+}
+
+function saveAndRender() {
+  try {
+    localStorage.setItem('stella_cafe_title', titleEl.value);
+    localStorage.setItem('stella_cafe_body', bodyEl.value);
+  } catch {}
+  renderPreview();
+  analyzePost();
+}
+
+titleEl.addEventListener('input', saveAndRender);
+bodyEl.addEventListener('input', saveAndRender);
+
+$('#align-center').addEventListener('click', () => {
+  $('#preview').classList.remove('left');
+  $('#align-center').classList.add('on');
+  $('#align-left').classList.remove('on');
+});
+$('#align-left').addEventListener('click', () => {
+  $('#preview').classList.add('left');
+  $('#align-left').classList.add('on');
+  $('#align-center').classList.remove('on');
+});
+
+document.querySelectorAll('#tpl-chips .chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    document.querySelectorAll('#tpl-chips .chip').forEach(c => c.classList.remove('on'));
+    ch.classList.add('on');
+    const tpl = TEMPLATES[ch.dataset.tpl];
+    titleEl.value = tpl.title;
+    bodyEl.value = tpl.body;
+    saveAndRender();
+    toast('템플릿을 불러왔어요');
+  });
+});
+
+$('#btn-fix').addEventListener('click', () => {
+  let t = titleEl.value, b = bodyEl.value, cnt = 0;
+  for (const r of SPELL_RULES) {
+    if (r.re.test(t) || r.re.test(b)) {
+      t = t.replace(r.re, r.rep);
+      b = b.replace(r.re, r.rep);
+      cnt++;
+    }
+  }
+  titleEl.value = t;
+  bodyEl.value = b;
+  saveAndRender();
+  $('#fix-status').textContent = cnt ? `깔끔하게 ${cnt}건 정리했어요!` : '고칠 오타나 전각 기호가 없어요!';
+  toast(cnt ? '한 번에 정리했어요!' : '이미 깔끔해요!');
+});
+
+function insertAtCursor(str) {
+  const s = bodyEl.selectionStart || bodyEl.value.length;
+  const e = bodyEl.selectionEnd || bodyEl.value.length;
+  bodyEl.value = bodyEl.value.slice(0, s) + str + bodyEl.value.slice(e);
+  bodyEl.focus();
+  bodyEl.selectionStart = bodyEl.selectionEnd = s + str.length;
+  saveAndRender();
+}
+$('#btn-hr').addEventListener('click', () => insertAtCursor('\n\n────────\n\n'));
+$('#btn-add').addEventListener('click', () => insertAtCursor('\n\n*추가*\n'));
+$('#btn-src').addEventListener('click', () => insertAtCursor('\n\n출처: \n'));
+
+$('#btn-copy').addEventListener('click', async () => {
+  const text = (titleEl.value.trim() ? titleEl.value.trim() + '\n\n' : '') + bodyEl.value;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('제목·본문 복사 완료!');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('제목·본문 복사 완료!');
+  }
+});
+
+// ============ PALETTE ============
+let palImg = null, palMode = 'bright';
+document.querySelectorAll('#pal-mode .chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    document.querySelectorAll('#pal-mode .chip').forEach(c => c.classList.remove('on'));
+    ch.classList.add('on');
+    palMode = ch.dataset.mode;
+    if (palImg) runPalette(palImg);
+  });
+});
+$('#pal-file').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => { palImg = img; runPalette(img); URL.revokeObjectURL(url); };
+  img.src = url;
+});
+function toHex(r, g, b) {
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function runPalette(img) {
+  const s = document.createElement('canvas');
+  const sc = Math.min(1, 240 / img.width);
+  s.width = Math.max(1, Math.round(img.width * sc));
+  s.height = Math.max(1, Math.round(img.height * sc));
+  const sctx = s.getContext('2d');
+  sctx.drawImage(img, 0, 0, s.width, s.height);
+  const data = sctx.getImageData(0, 0, s.width, s.height).data;
+  const pts = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+    if (a < 180) continue;
+    if (palMode === 'bright' && (r + g + b) / 3 < 135) continue;
+    pts.push([r, g, b]);
+  }
+  if (pts.length < 20) for (let i = 0; i < data.length; i += 16) pts.push([data[i], data[i+1], data[i+2]]);
+  const k = 5, step = Math.max(1, Math.floor(pts.length / k));
+  let centers = Array.from({ length: k }, (_, i) => [...pts[Math.min(pts.length - 1, i * step)]]);
+  for (let it = 0; it < 14; it++) {
+    const sums = Array.from({ length: k }, () => [0, 0, 0, 0]);
+    for (const p of pts) {
+      let best = 0, bestD = Infinity;
+      for (let j = 0; j < k; j++) {
+        const c = centers[j];
+        const d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2;
+        if (d < bestD) { bestD = d; best = j; }
+      }
+      sums[best][0] += p[0]; sums[best][1] += p[1]; sums[best][2] += p[2]; sums[best][3]++;
+    }
+    centers = centers.map((c, j) => sums[j][3] ? [sums[j][0]/sums[j][3], sums[j][1]/sums[j][3], sums[j][2]/sums[j][3]] : c);
+  }
+  centers.sort((a, b) => (b[0]+b[1]+b[2]) - (a[0]+a[1]+a[2]));
+  const hexes = centers.map(c => toHex(c[0], c[1], c[2]));
+
+  const W = 1200, H = 560, cv = $('#pal-canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+  const bx = 40, by = 48, bw = W - 80, maxBh = 175, ratio = img.width / img.height;
+  let dw = bw, dh = bw / ratio;
+  if (dh > maxBh) { dh = maxBh; dw = maxBh * ratio; }
+  ctx.drawImage(img, (W - dw) / 2, by, dw, dh);
+  const ly = by + dh + 24;
+  ctx.strokeStyle = '#D2CCE0'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2 - 22, ly); ctx.lineTo(W/2 + 22, ly); ctx.stroke();
+  const barY = ly + 26, barH = 200, segW = bw / 5;
+  ctx.textAlign = 'center'; ctx.font = '600 24px Pretendard, system-ui, sans-serif';
+  hexes.forEach((hx, i) => {
+    const x = bx + i * segW;
+    ctx.fillStyle = hx; ctx.fillRect(x, barY, Math.ceil(segW), barH);
+    ctx.fillStyle = '#484060'; ctx.fillText(hx, x + segW / 2, barY + barH + 38);
+  });
+
+  $('#pal-canvas-wrap').style.display = 'block';
+  const sw = $('#pal-swatches'); sw.innerHTML = '';
+  hexes.forEach(hx => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch';
+    btn.innerHTML = `<span class="swatch-box" style="background:${hx}"></span><span class="swatch-hex">${hx}</span>`;
+    btn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(hx).catch(() => {});
+      toast(hx + ' 복사했어요');
+    });
+    sw.appendChild(btn);
+  });
+  sw.style.display = 'grid';
+  $('#pal-download').href = cv.toDataURL('image/png');
+  $('#pal-actions').style.display = 'flex';
+}
+
+// ============ CROP ============
+let cropImg = null;
+const slTop = $('#sl-top'), slBot = $('#sl-bot'), slLeft = $('#sl-left'), slRight = $('#sl-right');
+$('#crop-file').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    cropImg = img;
+    slTop.value = slBot.value = slLeft.value = slRight.value = 0;
+    $('#crop-ui').style.display = 'flex';
+    drawCrop();
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+function drawCrop() {
+  if (!cropImg) return;
+  const t = +slTop.value, b = +slBot.value, l = +slLeft.value, r = +slRight.value;
+  $('#lbl-top').textContent = t + '%'; $('#lbl-bot').textContent = b + '%';
+  $('#lbl-left').textContent = l + '%'; $('#lbl-right').textContent = r + '%';
+  const sx = Math.round(cropImg.width * l / 100);
+  const sy = Math.round(cropImg.height * t / 100);
+  const sw = Math.max(10, Math.round(cropImg.width * (100 - l - r) / 100));
+  const sh = Math.max(10, Math.round(cropImg.height * (100 - t - b) / 100));
+  const cv = $('#crop-canvas'); cv.width = sw; cv.height = sh;
+  cv.getContext('2d').drawImage(cropImg, sx, sy, sw, sh, 0, 0, sw, sh);
+  const dataUrl = cv.toDataURL('image/png');
+  $('#crop-size-info').textContent = `${sw} × ${sh}px · 약 ${Math.round((dataUrl.length * 0.75) / 1024)}KB (표준 PNG)`;
+  $('#crop-download').href = dataUrl;
+}
+[slTop, slBot, slLeft, slRight].forEach(el => el.addEventListener('input', drawCrop));
+$('#btn-auto-crop').addEventListener('click', () => {
+  if (!cropImg) return;
+  const tc = document.createElement('canvas');
+  const sc = Math.min(1, 300 / cropImg.width);
+  tc.width = Math.max(1, Math.round(cropImg.width * sc));
+  tc.height = Math.max(1, Math.round(cropImg.height * sc));
+  const ctx = tc.getContext('2d');
+  ctx.drawImage(cropImg, 0, 0, tc.width, tc.height);
+  const d = ctx.getImageData(0, 0, tc.width, tc.height).data;
+  const rowMean = y => { let s = 0; for (let x = 0; x < tc.width; x++) { const i = (y*tc.width+x)*4; s += (d[i]+d[i+1]+d[i+2])/3; } return s / tc.width; };
+  const colMean = x => { let s = 0; for (let y = 0; y < tc.height; y++) { const i = (y*tc.width+x)*4; s += (d[i]+d[i+1]+d[i+2])/3; } return s / tc.height; };
+  let top = 0, bot = tc.height - 1, left = 0, right = tc.width - 1;
+  while (top < bot && (rowMean(top) < 18 || rowMean(top) > 250)) top++;
+  while (bot > top && (rowMean(bot) < 18 || rowMean(bot) > 250)) bot--;
+  while (left < right && (colMean(left) < 18 || colMean(left) > 250)) left++;
+  while (right > left && (colMean(right) < 18 || colMean(right) > 250)) right--;
+  slTop.value = Math.min(45, Math.round(top * 100 / tc.height));
+  slBot.value = Math.min(45, Math.round((tc.height - 1 - bot) * 100 / tc.height));
+  slLeft.value = Math.min(40, Math.round(left * 100 / tc.width));
+  slRight.value = Math.min(40, Math.round((tc.width - 1 - right) * 100 / tc.width));
+  drawCrop();
+  toast('검은 테두리를 자동으로 잘랐어요');
+});
+
+renderPreview();
+analyzePost();
+</script>
+</body>
+</html>
