@@ -3,49 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121121">
+<meta name="theme-color" content="#f7f7fb">
 <title>스텔라 카페 에디터 · 네이버 카페 글쓰기 도우미</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root {
-  --bg: #11101d;
-  --bg-glow-1: rgba(167, 139, 250, 0.14);
-  --bg-glow-2: rgba(94, 234, 212, 0.08);
-  --surface: #1a182e;
-  --surface-2: #23203d;
-  --line: rgba(203, 194, 240, 0.13);
-  --line-strong: rgba(180, 155, 255, 0.32);
-  --text: #f3f1fb;
-  --muted: #a8a2c2;
-  --faint: #746e91;
-  --accent: #b49bff;
-  --accent-soft: rgba(180, 155, 255, 0.16);
-  --mint: #5eead4;
-  --mint-soft: rgba(94, 234, 212, 0.14);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.14);
-  --bad: #fb7185;
-  --bad-soft: rgba(251, 113, 133, 0.14);
-  --r-lg: 20px;
-  --r-md: 14px;
-  --r-sm: 10px;
-  --max: 1140px;
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #faf9fd;
+  --surface-tint: #f5f1fc;
+  --line: #e4e2ec;
+  --line-strong: #d8c8f5;
+  --text: #211d2e;
+  --text-2: #3b3549;
+  --muted: #5b5569;
+  --faint: #726c81;
+  --accent: #7351b9;
+  --accent-hover: #6543aa;
+  --accent-soft: #ede6fc;
+  --mint: #147254;
+  --mint-soft: #e6f7f0;
+  --warn: #925700;
+  --warn-soft: #fef3c7;
+  --bad: #b11e4b;
+  --bad-soft: #ffdfeb;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --max: 1192px;
 }
 
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
-  background:
-    radial-gradient(900px 420px at 12% -5%, var(--bg-glow-1), transparent 65%),
-    radial-gradient(700px 380px at 90% 5%, var(--bg-glow-2), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: linear-gradient(180deg, #fbfaff 0%, #f2ecfa 52%, #f8f5fe 100%) fixed;
   color: var(--text);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", system-ui, sans-serif;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.6;
   word-break: keep-all;
   overflow-wrap: break-word;
   min-height: 100vh;
@@ -53,136 +50,149 @@ html, body {
 
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #9672ef;
+  outline-offset: 2px;
+}
 
-/* Header */
+/* Header (스텔라 온에어 동일 구조) */
 header {
   position: sticky;
   top: 0;
   z-index: 30;
-  backdrop-filter: blur(14px);
-  background: rgba(17, 16, 29, 0.82);
-  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e5e3ed;
 }
 .bar {
-  max-width: var(--max);
+  width: min(var(--max), 92%);
   margin: 0 auto;
-  padding: 0 20px;
-  height: 68px;
+  height: 72px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 32px;
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 19px;
+  gap: 8px;
+  font-weight: 850;
+  font-size: 21px;
   letter-spacing: -0.03em;
+  color: #211f32;
   white-space: nowrap;
 }
 .brand-star {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #8b6ff5, #5eead4);
-  color: #11101d;
+  font: 30px/1 Georgia, serif;
+  color: #7960ca;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  font-weight: 900;
 }
 .nav {
   display: flex;
-  gap: 6px;
+  gap: 24px;
   height: 100%;
-  align-items: center;
+  align-items: stretch;
 }
 .nav button {
-  background: transparent;
+  background: none;
   border: 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 9px 14px;
-  border-radius: 10px;
-  transition: background 140ms ease, color 140ms ease;
+  border-bottom: 3px solid transparent;
+  color: #575263;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  padding: 4px 2px 0;
+  transition: color 140ms ease, border-color 140ms ease;
   white-space: nowrap;
 }
-.nav button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.nav button:hover { color: #7351b9; }
 .nav button.active {
-  color: var(--text);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px rgba(180, 155, 255, 0.3);
+  color: #7351b9;
+  font-weight: 750;
+  border-bottom-color: #7652c0;
 }
 
 main {
-  max-width: var(--max);
+  width: min(var(--max), 92%);
   margin: 0 auto;
-  padding: 24px 20px 64px;
+  padding: 26px 0 48px;
 }
 
-/* Compact Hero */
+/* Hero (스텔라 온에어 배너 톤) */
 .hero {
-  border-radius: var(--r-lg);
-  padding: 22px 26px;
-  margin-bottom: 20px;
-  background: linear-gradient(125deg, rgba(139, 111, 245, 0.16), rgba(30, 27, 54, 0.92) 55%, rgba(94, 234, 212, 0.1));
-  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 28px 4%;
+  margin-bottom: 24px;
+  background:
+    radial-gradient(620px 320px at 85% 20%, rgba(167, 139, 250, 0.34), transparent 60%),
+    radial-gradient(480px 260px at 15% 100%, rgba(121, 96, 202, 0.38), transparent 62%),
+    linear-gradient(125deg, #181627 0%, #241f3f 56%, #1c1932 100%);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 .hero-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--mint);
+  letter-spacing: 0.09em;
+  color: #d7c6ff;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+.hero-tag::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: #baa2ed;
+  display: inline-block;
 }
 .hero h1 {
-  margin: 0 0 4px;
-  font-size: clamp(22px, 3vw, 28px);
-  letter-spacing: -0.03em;
-  line-height: 1.25;
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+  color: #ffffff;
 }
 .hero p {
   margin: 0;
-  color: var(--muted);
-  font-size: 14px;
+  color: #e2ddeb;
+  font-size: 15px;
 }
 .hero-stats {
   display: flex;
   gap: 10px;
 }
 .stat-pill {
-  background: rgba(17, 16, 29, 0.55);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   text-align: right;
-  min-width: 88px;
+  min-width: 92px;
 }
 .stat-pill small {
   display: block;
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 12px;
+  color: #d7c6ff;
 }
 .stat-pill b {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
-  color: var(--accent);
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
-.stat-pill.mint b { color: var(--mint); }
+.stat-pill.mint b { color: #b7f5e1; }
 
 /* Panels */
 .panel { display: none; }
@@ -191,7 +201,7 @@ main {
 .grid-2 {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: 18px;
+  gap: 20px;
   align-items: start;
 }
 
@@ -203,6 +213,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: 0 1px 2px rgba(24, 22, 39, 0.03);
 }
 .card + .card { margin-top: 18px; }
 .card-head {
@@ -214,9 +225,10 @@ main {
 }
 .card-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 750;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
+  color: var(--text);
 }
 .hint {
   margin: 0;
@@ -228,19 +240,20 @@ main {
 .field {
   width: 100%;
   background: var(--surface-2);
-  border: 1px solid var(--line);
+  border: 1px solid #e3e0eb;
   border-radius: var(--r-md);
   padding: 12px 15px;
   color: var(--text);
   font-size: 15px;
   outline: none;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 .field:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(180, 155, 255, 0.16);
+  background: #ffffff;
+  border-color: #9672ef;
+  box-shadow: 0 0 0 3px rgba(150, 114, 239, 0.16);
 }
-.field::placeholder { color: var(--faint); }
+.field::placeholder { color: #9a94aa; }
 textarea.field {
   min-height: 360px;
   resize: vertical;
@@ -251,20 +264,21 @@ textarea.field {
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 6px 13px;
+  background: #ffffff;
+  border: 1px solid #e3e0eb;
+  color: #635e72;
+  border-radius: 8px;
+  padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
   transition: all 140ms ease;
 }
-.chip:hover { color: var(--text); border-color: var(--line-strong); }
+.chip:hover { color: var(--accent); border-color: var(--line-strong); background: #faf7ff; }
 .chip.on {
-  background: var(--accent-soft);
-  border-color: var(--line-strong);
-  color: var(--text);
+  background: #ede6fc;
+  border-color: #d8c8f5;
+  color: #6543aa;
+  font-weight: 750;
 }
 
 .btn {
@@ -272,9 +286,9 @@ textarea.field {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--text);
+  border: 1px solid #e3e0eb;
+  background: var(--surface-tint);
+  color: #523184;
   border-radius: var(--r-sm);
   padding: 10px 14px;
   font-size: 14px;
@@ -282,23 +296,24 @@ textarea.field {
   text-decoration: none;
   transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
 }
-.btn:hover { border-color: var(--line-strong); background: #2b2749; }
+.btn:hover { border-color: var(--line-strong); background: #eae0fa; }
 .btn:active { transform: scale(0.98); }
 .btn.sm { padding: 7px 11px; font-size: 13px; }
 .btn.primary {
-  background: linear-gradient(135deg, #9d82fa, #7d63e6);
+  background: #7351b9;
   border-color: transparent;
-  color: #fff;
+  color: #ffffff;
   flex: 1;
 }
-.btn.primary:hover { filter: brightness(1.06); }
+.btn.primary:hover { background: #6543aa; }
 .btn.mint {
   background: var(--mint-soft);
-  border-color: rgba(94, 234, 212, 0.35);
+  border-color: #b7e4d3;
   color: var(--mint);
 }
+.btn.mint:hover { background: #d5f2e6; }
 
-/* Coach Panel */
+/* Coach Panel (스텔라 온에어 schedule 패널 톤) */
 .score-box {
   display: flex;
   align-items: center;
@@ -306,14 +321,14 @@ textarea.field {
   gap: 14px;
   padding: 14px 16px;
   border-radius: var(--r-md);
-  background: rgba(17, 16, 29, 0.45);
-  border: 1px solid var(--line);
+  background: linear-gradient(120deg, #faf7ff, #f0eafa);
+  border: 1px solid #ded4ee;
 }
 .score-num {
   font-size: 32px;
   font-weight: 850;
   letter-spacing: -0.03em;
-  color: var(--mint);
+  color: #6543aa;
   font-variant-numeric: tabular-nums;
 }
 .score-num span { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: 2px; }
@@ -327,9 +342,9 @@ textarea.field {
   flex-direction: column;
   gap: 6px;
 }
-.coach-item.bad { border-left: 3px solid var(--bad); }
-.coach-item.warn { border-left: 3px solid var(--warn); }
-.coach-item.ok { border-left: 3px solid var(--mint); }
+.coach-item.bad { border-left: 3px solid #d13867; }
+.coach-item.warn { border-left: 3px solid #d98200; }
+.coach-item.ok { border-left: 3px solid #1e9e73; }
 .coach-head {
   display: flex;
   align-items: center;
@@ -337,12 +352,13 @@ textarea.field {
   gap: 8px;
   font-size: 13px;
   font-weight: 700;
+  color: var(--text);
 }
 .badge {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   white-space: nowrap;
 }
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
@@ -350,28 +366,29 @@ textarea.field {
 .badge.ok { background: var(--mint-soft); color: var(--mint); }
 .coach-msg { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-/* Naver Cafe Preview */
+/* Naver Cafe Preview (실제 네이버 카페처럼 밝은 화이트) */
 .cafe-box {
-  background: #141324;
-  border: 1px solid var(--line);
+  background: #ffffff;
+  border: 1px solid #e4e2ec;
   border-radius: var(--r-md);
-  padding: 22px 20px;
+  padding: 24px 22px;
   text-align: center;
   font-size: 15px;
   line-height: 1.78;
+  color: #222222;
   min-height: 200px;
 }
 .cafe-box.left { text-align: left; }
-.cafe-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.02em; }
-.cafe-hr { height: 1px; background: var(--line-strong); margin: 16px auto; width: 88%; opacity: 0.55; }
+.cafe-title { font-size: 18px; font-weight: 800; color: #111111; margin-bottom: 14px; letter-spacing: -0.02em; }
+.cafe-hr { height: 1px; background: #dedae8; margin: 16px auto; width: 88%; }
 .cafe-tag {
   display: inline-block;
   padding: 6px 12px;
   border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: #ede6fc;
+  color: #523184;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   margin: 8px 0;
 }
 .cafe-line { margin: 0; min-height: 0.7em; }
@@ -385,21 +402,21 @@ textarea.field {
   gap: 6px;
   min-height: 124px;
   border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1.5px dashed var(--line-strong);
-  color: var(--text);
+  background: #faf7ff;
+  border: 1.5px dashed #cbb9ed;
+  color: #4d2d86;
   font-weight: 650;
   cursor: pointer;
   padding: 20px;
   text-align: center;
   transition: background 140ms ease, border-color 140ms ease;
 }
-.drop:hover { background: #292547; border-color: var(--accent); }
+.drop:hover { background: #f0eafa; border-color: #7652c0; }
 .drop input { display: none; }
 .canvas-wrap {
   overflow: hidden;
   border-radius: var(--r-md);
-  background: #0d0c18;
+  background: #f0eef6;
   border: 1px solid var(--line);
 }
 canvas { display: block; width: 100%; height: auto; }
@@ -409,7 +426,7 @@ canvas { display: block; width: 100%; height: auto; }
   gap: 10px;
 }
 .swatch {
-  background: var(--surface-2);
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px;
@@ -418,7 +435,7 @@ canvas { display: block; width: 100%; height: auto; }
   gap: 6px;
   align-items: center;
 }
-.swatch-box { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; }
+.swatch-box { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; border: 1px solid rgba(24, 22, 39, 0.06); }
 .swatch-hex { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sliders {
   display: grid;
@@ -427,7 +444,7 @@ canvas { display: block; width: 100%; height: auto; }
 }
 .slider-item { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .slider-item b { color: var(--text); }
-input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: #7351b9; }
 
 /* Status & Toast */
 .status { font-size: 13px; color: var(--mint); min-height: 18px; }
@@ -436,12 +453,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%) translateY(14px);
-  background: var(--accent);
-  color: #11101d;
-  font-weight: 750;
+  background: #181627;
+  color: #ffffff;
+  font-weight: 700;
   font-size: 13px;
   padding: 10px 20px;
   border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(24, 22, 39, 0.22);
   opacity: 0;
   pointer-events: none;
   transition: opacity 150ms ease, transform 150ms ease;
@@ -450,12 +468,15 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 footer {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 20px 20px 40px;
-  border-top: 1px solid var(--line);
+  width: min(var(--max), 92%);
+  margin: 0 auto 32px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e7e3f0;
+  border-radius: 12px;
+  backdrop-filter: blur(3px);
   color: var(--faint);
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -464,9 +485,9 @@ footer {
 
 @media (max-width: 860px) {
   .grid-2 { grid-template-columns: 1fr; }
-  .bar { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 10px; }
-  .nav { width: 100%; overflow-x: auto; }
-  .hero { padding: 18px; }
+  .bar { flex-wrap: wrap; height: auto; padding: 12px 0 0; gap: 6px; }
+  .nav { width: 100%; gap: 20px; height: 42px; overflow-x: auto; }
+  .hero { padding: 22px 20px; }
   .hero-stats { width: 100%; }
   .stat-pill { flex: 1; text-align: left; }
 }
@@ -491,7 +512,7 @@ footer {
 <main>
   <section class="hero">
     <div>
-      <div class="hero-tag">✦ STELLA CAFE STUDIO</div>
+      <div class="hero-tag">STELLA CAFE STUDIO</div>
       <h1>카페 글 올리기 전에, 한 번에 다듬어 보세요</h1>
       <p>맞춤법·반복 표현 검사부터 글쓰기 조언, 티저 색감 팔레트, 오류 없는 카페용 PNG 변환까지 무료로 바로 쓸 수 있어요.</p>
     </div>
