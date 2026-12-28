@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#f7f7fb">
 <title>스텔라 카페 에디터 · 네이버 카페 글쓰기 도우미</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
 <style>
 :root {
   --bg: #f7f7fb;
@@ -385,20 +388,285 @@ textarea.field {
 .badge.ok { background: var(--mint-soft); color: var(--mint); }
 .coach-msg { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-/* Naver Cafe Preview (실제 네이버 카페처럼 밝은 화이트) */
-.cafe-box {
+/* 글 유형 선택 · 가이드 */
+.type-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.type-label {
+  font-size: 12px;
+  font-weight: 750;
+  color: #5b5569;
+  background: #f1edf9;
+  border: 1px solid #e2d9f3;
+  padding: 4px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.type-guide {
+  background: linear-gradient(120deg, #faf7ff, #f3eefb);
+  border: 1px solid #e2d8f4;
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.type-guide-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
+.type-guide-head b { color: #5a3a9e; font-size: 13.5px; }
+.type-guide-head span { font-size: 12px; color: #6543aa; font-weight: 700; }
+.type-guide-mood { margin: 0 0 6px; }
+.type-guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.type-guide-list li { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; }
+.type-guide-list li::before { content: "○"; color: #b09bd8; font-weight: 800; flex: 0 0 auto; }
+.type-guide-list li.ok { color: #147254; }
+.type-guide-list li.ok::before { content: "✓"; color: #1e9e73; }
+
+/* 내 초안 vs 참고 글 비교 */
+.compare-box {
+  border: 1px solid #e2d8f4;
+  background: #fbf9ff;
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.compare-box.empty { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.compare-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 750; color: #523184; }
+.compare-row {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  background: #ffffff;
+  border: 1px solid #ebe5f6;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.compare-row b { color: #6543aa; }
+.compare-row.tip { border-left: 3px solid #d98200; }
+.compare-row.tone { border-left: 3px solid #7351b9; }
+.compare-row.good { border-left: 3px solid #1e9e73; }
+
+/* 말투 비율 · 지표 */
+.tone-bars { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+.tone-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.tone-track { height: 9px; border-radius: 999px; background: #ece7f6; overflow: hidden; }
+.tone-fill { height: 100%; border-radius: 999px; }
+.tone-fill.yo { background: #7351b9; }
+.tone-fill.da { background: #3b7dd8; }
+.tone-fill.eum { background: #d98200; }
+.tone-fill.gu { background: #1e9e73; }
+.tone-pct { text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; }
+.tone-note { margin: 2px 0 0; font-size: 11.5px; color: var(--faint); line-height: 1.45; }
+.metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; }
+.metric small { display: block; font-size: 11.5px; color: var(--muted); }
+.metric b { font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.metric b span { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 1px; }
+.ending-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ending-chip {
+  background: #f1ebfb;
+  border: 1px solid #ddd0f4;
+  color: #523184;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.ending-chip i { font-style: normal; color: #8a75b8; margin-left: 4px; font-size: 11.5px; }
+
+/* Naver Cafe Preview (PC · 모바일 전환, 실제 네이버 카페처럼 밝은 화이트) */
+.preview-card { margin-top: 20px; min-width: 0; }
+.preview-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.device-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #f1edf9;
+  border: 1px solid #ddd2f0;
+  border-radius: 11px;
+  padding: 3px;
+}
+.device-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #635e72;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding: 7px 15px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.device-btn:hover { color: #6543aa; }
+.device-btn.on {
+  background: #7351b9;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(115, 81, 185, 0.32);
+}
+.device-btn.on:hover { color: #ffffff; }
+.preview-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6543aa;
+  background: #ede6fc;
+  border: 1px solid #d8c8f5;
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+.preview-stage {
+  --cafe-font: "Nanum Gothic", "NanumGothic", "나눔고딕", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  margin: 0 auto;
+  font-family: var(--cafe-font);
+  color: #222222;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.preview-stage.pc {
+  width: min(100%, 860px);
+  min-width: 740px;
   background: #ffffff;
   border: 1px solid #e4e2ec;
-  border-radius: var(--r-md);
-  padding: 24px 22px;
-  text-align: center;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(24, 22, 39, 0.04);
+}
+.preview-stage.pc .phone-chrome { display: none; }
+.preview-stage.pc .cafe-box {
+  padding: 28px 34px 34px;
   font-size: 15px;
-  line-height: 1.78;
+  line-height: 1.8;
+  min-height: 420px;
+}
+.preview-stage.mobile {
+  width: min(375px, 100%);
+  padding: 10px;
+  border-radius: 44px;
+  background: linear-gradient(160deg, #2c2842 0%, #17152a 100%);
+  box-shadow: 0 16px 34px rgba(24, 22, 39, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.preview-stage.mobile .phone-chrome {
+  display: block;
+  background: #ffffff;
+  border-radius: 34px 34px 0 0;
+  overflow: hidden;
+  font-family: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+.phone-status {
+  position: relative;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 22px 0;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #1b1930;
+  background: #ffffff;
+}
+.phone-notch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 24px;
+  background: #17152a;
+  border-radius: 0 0 15px 15px;
+}
+.phone-status-icons { display: inline-flex; gap: 5px; align-items: center; }
+.phone-sig { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+.phone-sig i { display: block; width: 3px; background: #1b1930; border-radius: 1px; }
+.phone-batt { width: 20px; height: 10px; border: 1.2px solid #1b1930; border-radius: 3px; padding: 1px; }
+.phone-batt::before { content: ""; display: block; width: 70%; height: 100%; background: #1b1930; border-radius: 1.5px; }
+.phone-appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid #eeecf4;
+  font-size: 14px;
+  font-weight: 750;
+  color: #211d2e;
+  background: #ffffff;
+}
+.ph-icon { width: 26px; font-size: 22px; line-height: 1; color: #3b3549; font-weight: 500; text-align: left; }
+.ph-icon.right { text-align: right; font-size: 16px; letter-spacing: 1px; }
+.preview-stage.mobile .cafe-box {
+  border-radius: 0 0 34px 34px;
+  padding: 14px 16px 24px;
+  font-size: 15px;
+  line-height: 1.66;
+  min-height: 380px;
+}
+.cafe-box {
+  background: #ffffff;
   color: #222222;
-  min-height: 200px;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .cafe-box.left { text-align: left; }
-.cafe-title { font-size: 18px; font-weight: 800; color: #111111; margin-bottom: 14px; letter-spacing: -0.02em; }
+.cafe-board-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6a5a92;
+}
+.cafe-board-sep { color: #b3a7d0; }
+.cafe-title { font-size: 21px; font-weight: 800; color: #111111; margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.4; }
+.cafe-title-empty { color: #a6a0b6; font-weight: 700; }
+.cafe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 13px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #ece9f2;
+  font-size: 13px;
+  color: #666666;
+}
+.cafe-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b79bf0, #7351b9);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cafe-author { font-weight: 700; color: #333333; }
+.cafe-meta-dot { color: #b5b0c2; }
 .cafe-hr { height: 1px; background: #dedae8; margin: 16px auto; width: 88%; }
 .cafe-tag {
   display: inline-block;
@@ -410,7 +678,44 @@ textarea.field {
   font-weight: 650;
   margin: 8px 0;
 }
+.cafe-img-ph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 170px;
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1.5px dashed #cfc6e4;
+  background: repeating-linear-gradient(135deg, #faf8ff, #faf8ff 10px, #f4f0fb 10px, #f4f0fb 20px);
+  color: #6a5c8a;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+.cafe-rep {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #147254;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
 .cafe-line { margin: 0; min-height: 0.7em; }
+.preview-stage.mobile .cafe-board-line { font-size: 11.5px; margin-bottom: 8px; }
+.preview-stage.mobile .cafe-title { font-size: 17.5px; margin-bottom: 8px; }
+.preview-stage.mobile .cafe-meta { font-size: 12px; padding-bottom: 11px; margin-bottom: 14px; gap: 5px; }
+.preview-stage.mobile .cafe-avatar { width: 24px; height: 24px; font-size: 11px; }
+.preview-stage.mobile .cafe-hr { margin: 14px auto; width: 100%; }
+.preview-stage.mobile .cafe-img-ph { min-height: 128px; font-size: 12px; padding: 12px; }
+.preview-stage.mobile .cafe-tag { font-size: 11.5px; padding: 5px 10px; }
+.cafe-box.left .cafe-board-line,
+.cafe-box.left .cafe-meta { justify-content: flex-start; }
 
 /* Upload / Canvas */
 .drop {
@@ -509,6 +814,16 @@ footer {
   .hero { padding: 22px 20px; }
   .hero-stats { width: 100%; }
   .stat-pill { flex: 1; text-align: left; }
+  .preview-card { padding: 16px 12px; }
+  .preview-tools { width: 100%; }
+  .preview-tools .chips { margin-left: auto; }
+}
+@media (max-width: 430px) {
+  .card { padding: 16px; }
+  .preview-card { padding: 14px 12px; }
+  .tone-row { grid-template-columns: 62px minmax(0, 1fr) 34px; font-size: 12px; }
+  .type-guide { font-size: 12.5px; }
+  .device-btn { padding: 7px 13px; }
 }
 </style>
 </head>
@@ -560,6 +875,20 @@ footer {
             <button class="chip" data-tpl="empty">새 글</button>
           </div>
         </div>
+        <div class="type-row">
+          <span class="type-label">글 유형</span>
+          <div class="chips" id="type-chips">
+            <button class="chip" data-type="free" type="button">자유·잡담</button>
+            <button class="chip" data-type="predict" type="button">예측·분석</button>
+            <button class="chip" data-type="review" type="button">방송 후기</button>
+            <button class="chip" data-type="celebrate" type="button">축하·기념</button>
+            <button class="chip" data-type="goods" type="button">굿즈 인증</button>
+            <button class="chip" data-type="info" type="button">정보글</button>
+            <button class="chip" data-type="fanart" type="button">팬아트·창작</button>
+            <button class="chip" data-type="question" type="button">질문</button>
+          </div>
+        </div>
+        <div class="type-guide" id="type-guide"></div>
         <input class="field" id="post-title" type="text" placeholder="제목을 입력하세요 (예: 깨달아버린 후야 신의상 예측)">
         <textarea class="field" id="post-body" placeholder="여기에 카페에 올릴 글을 적어 보세요. 입력하는 즉시 오른쪽에서 맞춤법과 가독성을 점검해 드려요."></textarea>
         <div class="row">
@@ -587,20 +916,52 @@ footer {
             </div>
             <div class="score-num" id="coach-score">100<span>점</span></div>
           </div>
+          <div class="compare-box empty" id="draft-compare"></div>
           <div class="coach-list" id="coach-list"></div>
         </div>
+      </div>
+    </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">네이버 카페 미리보기</h2>
-            <div class="chips">
-              <button class="chip on" id="align-center">가운데</button>
-              <button class="chip" id="align-left">왼쪽</button>
+    <div class="card preview-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">네이버 카페 미리보기</h2>
+          <p class="hint" id="preview-view-hint" style="margin-top:4px;">PC 게시글 기준으로 보여줘요.</p>
+        </div>
+        <div class="preview-tools">
+          <div class="device-toggle" role="group" aria-label="미리보기 화면 전환">
+            <button class="device-btn on" id="view-pc" type="button" aria-pressed="true">💻 PC</button>
+            <button class="device-btn" id="view-mobile" type="button" aria-pressed="false">📱 모바일</button>
+          </div>
+          <div class="chips">
+            <button class="chip on" id="align-center" type="button">가운데</button>
+            <button class="chip" id="align-left" type="button">왼쪽</button>
+          </div>
+        </div>
+      </div>
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="preview-stage pc" id="preview-stage">
+          <div class="phone-chrome" aria-hidden="true">
+            <div class="phone-status">
+              <span id="phone-time">12:00</span>
+              <span class="phone-notch"></span>
+              <span class="phone-status-icons">
+                <span class="phone-sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
+                <span class="phone-batt"></span>
+              </span>
+            </div>
+            <div class="phone-appbar">
+              <span class="ph-icon">‹</span>
+              <span>스텔라 카페</span>
+              <span class="ph-icon right">⋯</span>
             </div>
           </div>
           <div class="cafe-box" id="preview"></div>
-          <p class="hint">붙여넣은 뒤 맨 위 사진에 마우스를 올려 초록색 <b>대표</b> 버튼을 누르시면 목록 썸네일로 잡혀요.</p>
         </div>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span class="scroll-note" id="preview-scroll-note" hidden>↔ 미리보기 안을 좌우로 밀어서 보세요</span>
+        <p class="hint" style="margin:0;">붙여넣은 뒤 맨 위 사진에 마우스를 올려 초록색 <b>대표</b> 버튼을 누르시면 목록 썸네일로 잡혀요. 작성자 이름·날짜는 미리보기용 예시예요.</p>
       </div>
     </div>
   </section>
@@ -612,7 +973,7 @@ footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">참고할 카페 글 붙여넣기</h2>
-            <p class="hint">반응 좋았거나 마음에 드는 카페 글 1~5개를 구분선(<code>===</code>)으로 나눠 넣어 보세요. 기기 안에서만 분석하고 저장해요.</p>
+            <p class="hint">반응 좋았거나 마음에 드는 카페 글을 구분선(<code>===</code>)으로 나눠 여러 개 넣어 보세요. <code>.txt</code> 파일로 불러와도 돼요. 기기 안에서만 분석하고 저장해요.</p>
           </div>
         </div>
         <textarea class="field" id="learn-input" style="min-height:290px;" placeholder="예시)
@@ -625,8 +986,11 @@ footer {
 (여기에 두 번째 참고 글을 붙여 넣으면 더 정확해져요!)"></textarea>
         <div class="row">
           <button class="btn primary" id="btn-learn-save">말투·리듬 학습하기</button>
+          <label class="btn" for="learn-file" style="cursor:pointer;">📄 .txt 파일 불러오기</label>
+          <input id="learn-file" type="file" accept=".txt,text/plain" style="display:none;">
           <button class="btn" id="btn-learn-clear">학습 초기화</button>
         </div>
+        <div class="hint" id="learn-count-hint">구분선 === 기준으로 인식된 참고 글: 0개</div>
         <div class="status" id="learn-status"></div>
       </div>
 
@@ -638,13 +1002,14 @@ footer {
         <div id="learn-report" style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--text-2);">
           <p class="hint" style="margin:0;">아직 직접 넣은 참고 글이 없어요. 왼쪽에 글을 넣고 학습 버튼을 누르면, <b>글 작성 · 코치</b> 탭에서 내 글을 실시간으로 비교해 조언해 드려요!</p>
         </div>
+        <div class="compare-box empty" id="learn-compare"></div>
         <div class="score-box" style="flex-direction:column;align-items:flex-start;gap:6px;">
           <div style="font-weight:750;font-size:13px;color:var(--accent);">기본 탑재된 스텔라이브 카페 특징</div>
           <div class="hint" style="line-height:1.55;">
             · 친근한 존댓말(<b>~요 / ~네요 / ~같아요</b>) 선호<br>
             · 멤버 간 비교·오시헨·비속어·출처 없는 이미지 주의<br>
-            · AI 티 나는 딱딱한 접속사(결론적으로, 요약하자면 등) 감지<br>
-            · 멤버별 게시판(자유게시판 / 방송 후기) 추천
+            · AI 티 나는 딱딱한 표현(결론적으로, 살펴보겠습니다 등)은 카페 말투로 교정 제안<br>
+            · 멤버별 게시판(자유게시판 / 방송 후기) + 글 유형별 게시판 추천
           </div>
         </div>
       </div>
@@ -803,10 +1168,142 @@ const REPEAT_STEMS = [
   ['완전', '"완전"이 여러 번 반복돼요. 한두 번만 남겨 두면 포인트가 더 살아요.'],
 ];
 const AI_TELLS = [
-  '결론적으로', '요약하자면', '정리하자면', '살펴보겠습니다', '다양한 매력',
-  '기대해 보겠습니다', '이처럼', '전반적으로', '종합하면', '뿐만 아니라',
-  '아울러', '주목할 만', '기억에 남는 대목', '인상적이었다고'
+  { re: /결론적으로/g, label: '결론적으로', alts: ['그래서 정리해 보면', '결국'] },
+  { re: /요약하자면/g, label: '요약하자면', alts: ['한마디로', '짧게 말하면'] },
+  { re: /정리하자면/g, label: '정리하자면', alts: ['이렇게 보니까', '다시 말하면'] },
+  { re: /살펴보겠습니다/g, label: '살펴보겠습니다', alts: ['같이 볼게요', '찾아봤어요'] },
+  { re: /다양한\s*매력/g, label: '다양한 매력', alts: ['여러 매력', '이런 매력'] },
+  { re: /다양한\s*측면에서/g, label: '다양한 측면에서', alts: ['여러모로', '이모저모'] },
+  { re: /기대해\s*보겠습니다/g, label: '기대해 보겠습니다', alts: ['너무 기대돼요', '기대되네요'] },
+  { re: /이처럼/g, label: '이처럼', alts: ['이렇게', '이렇게 보니까'] },
+  { re: /전반적으로/g, label: '전반적으로', alts: ['전체적으로 보면', '대체로'] },
+  { re: /종합하면/g, label: '종합하면', alts: ['다 합쳐서 보면', '결국'] },
+  { re: /뿐만\s*아니라/g, label: '뿐만 아니라', alts: ['게다가', '~도'] },
+  { re: /아울러/g, label: '아울러', alts: ['그리고', '같이'] },
+  { re: /주목할\s*만(?:한)?/g, label: '주목할 만(한)', alts: ['눈에 띄는', '눈길 가는'] },
+  { re: /기억에\s*남는\s*대목/g, label: '기억에 남는 대목', alts: ['기억에 남는 장면'] },
+  { re: /인상적이었습니다|인상적이었다고|인상적이었어요/g, label: '인상적이었습니다', alts: ['너무 좋았어요', '멋있었어요'] },
+  { re: /(?:할|될|볼|갈|먹을|입을|있을)\s*수\s*있습니다/g, label: '~할 수 있습니다', alts: ['~할 수 있어요', '~일 수 있어요'], fix: (m) => m.replace('있습니다', '있어요') },
+  { re: /흥미로운\s*점은/g, label: '흥미로운 점은', alts: ['재밌었던 건', '신기했던 건'] },
+  { re: /함께\s*알아보(?:겠습니다|아요|도록|봐요)?/g, label: '함께 알아보…', alts: ['같이 볼게요', '이야기해 볼게요'] },
+  { re: /에\s*대해\s*알아보겠습니다/g, label: '~에 대해 알아보겠습니다', alts: ['이야기를 해 볼게요', '같이 얘기해 봐요'] },
+  { re: /추천드립니다/g, label: '추천드립니다', alts: ['추천해요', '써 보세요'] },
+  { re: /정보를\s*제공(?:합니다|드립니다|해\s*드립니다)/g, label: '정보를 제공합니다', alts: ['알려드려요', '정리해 봤어요'] }
 ];
+const TONE_META = [
+  { key: 'yo', label: '해요체', short: '~요·~네요·~같아요' },
+  { key: 'da', label: '합니다체', short: '~습니다·~입니다' },
+  { key: 'eum', label: '음슴·반말', short: '~임·~함·~다' },
+  { key: 'gu', label: '구어체', short: '~더라고요·~거든요·~듯' }
+];
+const TONE_NAME = {
+  yo: '해요체(~요·~네요·~같아요)',
+  da: '합니다체(~습니다·~입니다)',
+  eum: '음슴체·반말(~임·~함·~다)',
+  gu: '구어체(~더라고요·~거든요·~듯)'
+};
+const POST_TYPES = {
+  free: {
+    label: '자유·잡담',
+    board: (m) => m ? `${m} 자유게시판` : '파스텔 게시판 · 자유게시판',
+    mood: '편하게 수다 띄는 톤이에요. 인사 한 줄 + 짧은 문단 + 마무리 질문이면 충분해요.',
+    checklist: [
+      { re: /\?/, msg: '마무리에 가벼운 질문을 넣으면 댓글이 잘 붙어요.' },
+      { re: /안녕|하이|반가|오랜만|다들/, msg: '"안녕하세요 파스텔분들!"처럼 가벼운 인사로 시작해 보세요.' }
+    ]
+  },
+  predict: {
+    label: '예측·분석',
+    board: (m) => m ? `${m} 자유게시판` : '파스텔 게시판 · 자유게시판',
+    mood: '근거 2~3개를 차분히 늘어놓고, 확정 대신 "~같아요 / ~일 듯" 추측 표현으로 마무리해요.',
+    checklist: [
+      { re: /같아요|같네요|같아|듯|예상|아마|아닐까|것\s*같/, msg: '단정하지 말고 "~같아요 / ~일 듯" 같은 추측 표현을 넣어 보세요.' },
+      { re: /첫\s*번째|두\s*번째|첫째|둘째|[1-3]\s*[.)]|근거|이유|왜냐/, msg: '근거를 2~3개로 나눠 번호나 구분선으로 정리해 보세요.' },
+      { re: /공개|티저|날짜|색|디자인|요소|모습|의상/, msg: '티저·날짜·색감처럼 눈에 띄는 근거를 구체적으로 적으면 설득력이 올라가요.' }
+    ]
+  },
+  review: {
+    label: '방송 후기',
+    board: (m) => m ? `${m} 방송 후기 게시판` : '파스텔 게시판 · 방송 후기 게시판',
+    mood: '제일 좋았던 장면과 시간대(타임스탬프)를 적고, 따뜻한 응원 한마디로 닫아요.',
+    checklist: [
+      { re: /\d{1,2}\s*:\s*\d{2}|타임|장면|부분|때|분\s*\d*\s*초/, msg: '제일 좋았던 장면이나 타임스탬프(예: 12:34)를 적어 주면 좋아요.' },
+      { re: /응원|고마워|고마워요|수고|최고|사랑|힘내|잘\s*어울|재밌|웃겼/, msg: '멤버에게 따뜻한 응원 한마디를 꼭 넣어 주세요.' }
+    ]
+  },
+  celebrate: {
+    label: '축하·기념',
+    board: () => '축하 게시판',
+    mood: '담백한 인사 + 기억에 남는 순간 한두 개면 충분해요. 과장된 수식어보다 진심이 잘 보여요.',
+    checklist: [
+      { re: /축하|기념|생일|데뷔|주년|1주년|2주년|벌써|함께/, msg: '축하하는 계기(생일·데뷔일·주년 등)를 한 줄 넣어 주세요.' },
+      { re: /기억|순간|처음|그때|방송|노래|무대/, msg: '기억에 남는 순간을 하나 적으면 글이 훨씬 따뜻해져요.' }
+    ]
+  },
+  goods: {
+    label: '굿즈 인증',
+    board: () => '굿즈 인증 게시판',
+    mood: '실물 포인트(재질·인쇄·크기·포장)를 적고, 사진 중 맨 위 사진을 "대표"로 지정해요.',
+    checklist: [
+      { re: /실물|재질|인쇄|크기|포장|도착|받았|박스|상태|퀄리티/, msg: '실물을 받아 본 포인트(재질·인쇄·크기·포장)를 적어 주세요.' },
+      { re: /대표/, msg: '사진을 올렸다면 맨 위 사진을 "대표"로 지정했다고 한 줄 적어 두면 좋아요.' }
+    ]
+  },
+  info: {
+    label: '정보글',
+    board: () => '정보글 게시판',
+    mood: '핵심을 앞쪽에 요약하고, 원문 출처 링크를 꼭 붙여요.',
+    checklist: [
+      { re: /정리|요약|핵심|한\s*줄|일정|시간/, msg: '핵심 내용을 앞쪽에 2~3줄로 요약해 보세요.' },
+      { re: /https?:\/\/|출처|링크|공지|공식/, msg: '원문 출처(공식 공지·X·유튜브 링크)를 적어 주세요.' }
+    ]
+  },
+  fanart: {
+    label: '팬아트·창작',
+    board: () => '팬아트 게시판',
+    mood: '작업 시간·도구를 짧게 적고, AI 그림은 올리지 않는다는 카페 규칙을 꼭 지켜요.',
+    checklist: [
+      { re: /그렸|작업|도구|시간|캔버스|스케치|붓|색칠/, msg: '작업 시간이나 도구를 한 줄 적어 주면 반응이 더 좋아요.' },
+      { re: /AI|ai/, msg: 'AI로 만든 그림은 카페 규칙상 올릴 수 없어요. 직접 그린 작업물인지 확인해 주세요.' }
+    ]
+  },
+  question: {
+    label: '질문',
+    board: () => '질문게시판',
+    mood: '궁금한 점을 먼저 한 줄로 쓰고, 상황을 짧게 설명해요.',
+    checklist: [
+      { re: /\?/, msg: '궁금한 점을 물음표로 분명하게 적어 주세요.' },
+      { re: /[\s\S]{25,}/, msg: '질문 배경을 한두 줄 덧붙이면 답변이 더 잘 달려요.' }
+    ]
+  }
+};
+
+function detectMember(text) {
+  return MEMBERS.find(m => {
+    if (m === '강지') return false;
+    // '린', '랑'처럼 한 글자 이름은 '캘린더', '사랑' 같은 일반 단어에 섞여 잡히지 않게 앞 글자를 확인
+    if (m.length === 1) return new RegExp('(^|[^가-힣])' + m).test(text);
+    return text.includes(m);
+  });
+}
+
+function getRecommendedBoard(typeKey, title, body) {
+  const t = POST_TYPES[typeKey] || POST_TYPES.free;
+  const hitMember = detectMember(title + '\n' + body);
+  return t.board(hitMember);
+}
+
+function inferPostType(title, body) {
+  const s = title + '\n' + body;
+  if (/예측/.test(s)) return 'predict';
+  if (/후기|방송\s*보고|재밌었/.test(s)) return 'review';
+  if (/축하|생일|기념|주년|데뷔/.test(s)) return 'celebrate';
+  if (/굿즈|실물|포토카드|포카|특전/.test(s)) return 'goods';
+  if (/질문|궁금/.test(s)) return 'question';
+  if (/정리|정보|일정|시간표/.test(s)) return 'info';
+  if (/팬아트|그림|일러스트/.test(s)) return 'fanart';
+  return 'free';
+}
 
 const CAFE_RULE_CHECKS = [
   {
@@ -843,12 +1340,62 @@ const CAFE_RULE_CHECKS = [
     badge: '규칙',
     kind: 'warn',
     msg: '다른 방송 이야기나 스포성 내용은 제목/본문에 주의 표시를 하거나 줄이는 게 안전해요.'
+  },
+  {
+    re: /(굿즈|포토카드|포카|특전|아크릴|쿠션|행사|오프라인|현장)[^\n]{0,20}(교환|양도)|(교환|양도)[^\n]{0,20}(굿즈|포카|포토카드|특전|구해|해요|합니다|원해|가능|해여)/,
+    title: '굿즈 교환·양도 표현 감지 (카페 규칙)',
+    badge: '규칙',
+    kind: 'bad',
+    msg: '오프라인 행사 굿즈 교환·양도 글은 카페 규칙상 금지돼 있어요. 해당 표현은 빼고 후기·인증만 남겨 주세요.'
+  },
+  {
+    re: /(통판|선입금|입금|계좌\s*이체|송금|공구\s*(진행|해요|합니다)|대리\s*구매|직거래)/,
+    title: '금전 거래 표현 감지 (정보 게시판 주의)',
+    badge: '규칙',
+    kind: 'bad',
+    msg: '정보 게시판에서도 통판·선입금·입금 요청 같은 금전 거래는 금지돼요. 거래 글은 올리지 말아 주세요.'
+  },
+  {
+    re: /(전생|빨간약|환생)/,
+    title: '금지 표현 감지 (전생·빨간약·환생)',
+    badge: '규칙',
+    kind: 'warn',
+    msg: '카페 공지 기준 "전생·빨간약·환생" 표현은 사용할 수 없어요. 다른 표현으로 돌려 말해 주세요.'
+  },
+  {
+    re: /(@[가-힣A-Za-z0-9_]{2,}|친목\s*(구해|해요|원해|합니다)|오픈\s*채팅|오픈채팅|단톡|카톡\s*오픈|디스코드\s*(초대|링크))/,
+    title: '과도한 친목·외부 채널 유도 주의',
+    badge: '규칙',
+    kind: 'warn',
+    msg: '특정 닉네임 호출이나 오픈채팅·단톡 유도는 과도한 친목으로 보일 수 있어요. 공개 댓글로 소통해 주세요.'
+  },
+  {
+    re: /(타\s*팬덤|다른\s*팬덤|버튜버\s*비하|걸그룹\s*비하|일베|메갈|한남|틀딱|급식충|노답\s*팬)/,
+    title: '타 팬덤 갈등·비하 표현 주의 (카페 규칙)',
+    badge: '규칙',
+    kind: 'bad',
+    msg: '다른 팬덤·그룹과 비교하거나 비하하는 표현은 분쟁을 부를 수 있어요. 우리 멤버 이야기만 담아 주세요.'
+  },
+  {
+    re: /(현장\s*사진|행사\s*사진|사인회|포토타임|오프라인\s*행사|현장\s*캡처)/,
+    title: '현장 사진 얼굴 가리기 팁',
+    badge: '팁',
+    kind: 'ok',
+    penalty: 0,
+    msg: '현장 사진에 다른 분 얼굴이 찍혔다면 초상권 보호를 위해 모자이크 등으로 가려 주세요.'
   }
 ];
 
 const MEMBERS = ['유니','히나','시로','마시로','리제','타비','부키','시부키','린','나나','리코','토아','랑','히요리','후야','메리','강지'];
 
 const $ = (s) => document.querySelector(s);
+// /g 플래그가 붙은 정규식은 test()를 반복하면 lastIndex가 남아서 결과가 들쭉날쭛해진다.
+function regexHit(re, text) {
+  if (re.global) re.lastIndex = 0;
+  const hit = re.test(text);
+  if (re.global) re.lastIndex = 0;
+  return hit;
+}
 const toast = (msg) => {
   const el = $('#toast');
   el.textContent = msg;
@@ -857,59 +1404,211 @@ const toast = (msg) => {
   window.__t = setTimeout(() => el.classList.remove('show'), 1800);
 };
 
+// ============ TONE & RHYTHM ANALYZER (브라우저 로컬 분석) ============
+const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function splitSentences(text) {
+  const out = [];
+  for (const raw of text.split('\n')) {
+    const t = raw.trim();
+    if (!t || /^(?:[─━\-]{4,}|={3,})$/.test(t) || /^\[.+\]$/.test(t)) continue;
+    const parts = t.match(/[^.!?~]+[.!?~]*/g) || [t];
+    for (const p of parts) {
+      const s = p.trim();
+      if (s) out.push(s);
+    }
+  }
+  return out;
+}
+
+function classifyTone(sentence) {
+  const s = sentence.replace(/[.!?~ㅋㅎ\s"'”’)\]}]/g, '');
+  if (!s) return 'eum';
+  if (/(습니다|입니다|됩니다|했습니다|있습니다|없습니다|봅니다|갑니다|드립니다|였습니다|겠습니다|하십시오)$/.test(s)) return 'da';
+  if (/(더라고요|거든요|던데요|잖아요|군요|을걸요|는데요|ㄴ데요|을게요|을\s*듯|같던데|더라구요|거든|던데|려고요|을래요|잖아)$/.test(s)) return 'gu';
+  if (/요$/.test(s)) return 'yo';
+  if (/(다|임|함|음|됨|냐|니|아|어|지|게|래|대|데|걸|야|와|워|해|돼|봐|줘|까)$/.test(s)) return 'eum';
+  return 'eum';
+}
+
+const ENDING_PATTERNS = [
+  '할 것 같아요', '것 같아요', '것 같네요', '같아요', '같네요', '더라고요', '거든요', '잖아요', '군요',
+  '는데요', '나요', '네요', '습니다', '입니다', '합니다', '됩니다', '했어요', '이에요', '예요', '어요',
+  '아요', '해요', '할게요', '을게요', '거예요', '것 같아', '할 듯', '같아', '주세요', '세요', '죠', '다', '요', '함', '임', '음'
+];
+
+function extractMetrics(text) {
+  const lines = text.split('\n');
+  const nonEmpty = lines.filter(l => l.trim());
+  const blankRatio = lines.length ? Math.round((lines.length - nonEmpty.length) / lines.length * 100) : 0;
+  const isDecorLine = (l) => {
+    const t = l.trim();
+    return !t || /^(?:[─━\-]{4,}|={3,})$/.test(t) || /^\[.+\]$/.test(t);
+  };
+  const paras = text.split(/\n\s*\n/).map(p => p.split('\n').filter(l => !isDecorLine(l)).length).filter(n => n > 0);
+  const avgLinesPerPara = paras.length ? +(paras.reduce((a, b) => a + b, 0) / paras.length).toFixed(1) : 0;
+  const contentLines = nonEmpty.filter(l => !isDecorLine(l));
+  const avgLineLen = contentLines.length ? Math.round(contentLines.reduce((a, l) => a + l.trim().length, 0) / contentLines.length) : 0;
+  const sents = splitSentences(text);
+  const avgSentenceLen = sents.length ? Math.round(sents.reduce((a, s) => a + s.replace(/\s/g, '').length, 0) / sents.length) : 0;
+  const tones = { yo: 0, da: 0, eum: 0, gu: 0 };
+  const endingCount = {};
+  for (const s of sents) {
+    tones[classifyTone(s)]++;
+    const clean = s.replace(/[.!?~\s]+$/, '');
+    let hit = '';
+    for (const e of ENDING_PATTERNS) {
+      if (clean.endsWith(e)) { hit = e; break; }
+    }
+    if (hit) endingCount[hit] = (endingCount[hit] || 0) + 1;
+  }
+  const toneTotal = sents.length || 1;
+  const tonePct = {
+    yo: Math.round(tones.yo / toneTotal * 100),
+    da: Math.round(tones.da / toneTotal * 100),
+    eum: Math.round(tones.eum / toneTotal * 100),
+    gu: Math.round(tones.gu / toneTotal * 100)
+  };
+  const topEndings = Object.entries(endingCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([text, count]) => ({ text, count }));
+  const chars = text.replace(/\s/g, '').length;
+  const exclaim = (text.match(/!/g) || []).length;
+  const question = (text.match(/\?/g) || []).length;
+  const laugh = (text.match(/ㅋ{2,}|ㅎ{2,}/g) || []).length;
+  let emoji = 0;
+  try { emoji = (text.match(/\p{Extended_Pictographic}/gu) || []).length; } catch {}
+  return { sentences: sents.length, chars, avgLineLen, avgSentenceLen, avgLinesPerPara, blankRatio, paragraphCount: paras.length, tones, tonePct, toneTotal: sents.length, exclaim, question, laugh, emoji, topEndings };
+}
+
 // ============ LEARNED STYLE (localStorage) ============
 let learnedStyle = null;
 try {
   const saved = localStorage.getItem('stella_cafe_style');
-  if (saved) learnedStyle = JSON.parse(saved);
   const rawSamples = localStorage.getItem('stella_cafe_samples');
   if (rawSamples) $('#learn-input').value = rawSamples;
+  if (saved) {
+    learnedStyle = JSON.parse(saved);
+    if (!learnedStyle || learnedStyle.version !== 2) {
+      learnedStyle = rawSamples ? analyzeStyleSamples(rawSamples) : null;
+      if (learnedStyle) localStorage.setItem('stella_cafe_style', JSON.stringify(learnedStyle));
+    }
+  }
 } catch {}
 
+function getSamplePosts(raw) {
+  return raw.split(/\n\s*={3,}\s*\n/).map(s => s.trim()).filter(Boolean);
+}
+
 function analyzeStyleSamples(raw) {
-  const posts = raw.split(/\n\s*={3,}\s*\n/).map(s => s.trim()).filter(Boolean);
+  const posts = getSamplePosts(raw);
   if (!posts.length) return null;
-  let totalLines = 0, totalChars = 0, hrCount = 0, qCount = 0;
-  let politeYo = 0, politeDa = 0, casual = 0;
+  const joined = posts.join('\n\n');
+  const m = extractMetrics(joined);
+  let hrCount = 0, qCount = 0;
   const wordFreq = {};
   const stop = new Set(['그냥','너무','진짜','정말','오늘','이번','여기','다들','제가','저는','그리고','그래서','근데','이거','저거','같은','것','수','거','때','좀','더','잘','다','안','못']);
-
   for (const p of posts) {
     const lines = p.split('\n').map(l => l.trim()).filter(Boolean);
-    const contentLines = lines.filter(l => !/^[─━\-]{4,}$/.test(l) && !/^\[.+\]$/.test(l));
-    totalLines += contentLines.length;
-    totalChars += contentLines.reduce((a, l) => a + l.length, 0);
-    if (lines.some(l => /^[─━\-]{4,}$/.test(l))) hrCount++;
+    if (lines.some(l => /^(?:[─━\-]{4,}|={3,})$/.test(l))) hrCount++;
     if (/\?/.test(p.slice(-140))) qCount++;
-
-    const endYo = (p.match(/(요|네요|데요|가요|나요|죠|군요|어요|아요|해요|예요|이에요|더라고요|같아요|같네요)([.!~ㅎㅋ\s]|$)/g) || []).length;
-    const endDa = (p.match(/(습니다|입니다|됩니다|했습니다|있습니다|없습니다|봅니다|갑니다|드립니다)([.!~\s]|$)/g) || []).length;
-    const endCas = (p.match(/(함|임|음|됨|ㅋㅋ|ㅎㅎ)([.!~\s]|$)/g) || []).length;
-    politeYo += endYo; politeDa += endDa; casual += endCas;
-
     const words = p.match(/[가-힣]{2,6}/g) || [];
     for (const w of words) {
       if (stop.has(w)) continue;
       wordFreq[w] = (wordFreq[w] || 0) + 1;
     }
   }
-  const topWords = Object.entries(wordFreq)
-    .filter(([, c]) => c >= 2)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([w]) => w);
-  const endSum = politeYo + politeDa + casual || 1;
+  const topWords = Object.entries(wordFreq).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([w]) => w);
   return {
+    version: 2,
     count: posts.length,
-    avgLineLen: totalLines ? Math.round(totalChars / totalLines) : 0,
-    hrRatio: Math.round((hrCount / posts.length) * 100),
-    qRatio: Math.round((qCount / posts.length) * 100),
-    yoRatio: Math.round((politeYo / endSum) * 100),
-    daRatio: Math.round((politeDa / endSum) * 100),
-    casualRatio: Math.round((casual / endSum) * 100),
+    ...m,
+    hrRatio: Math.round(hrCount / posts.length * 100),
+    qRatio: Math.round(qCount / posts.length * 100),
     hasPastel: posts.some(p => p.includes('파스텔')),
-    topWords
+    topWords,
+    updatedAt: Date.now()
   };
+}
+
+function toneBarRows(pct) {
+  return TONE_META.map(t => `<div class="tone-row"><span title="${t.short}">${t.label}</span><div class="tone-track"><div class="tone-fill ${t.key}" style="width:${pct[t.key] || 0}%"></div></div><span class="tone-pct">${pct[t.key] || 0}%</span></div>`).join('');
+}
+
+function dominantTone(pct) {
+  return Object.entries(pct).sort((a, b) => b[1] - a[1])[0];
+}
+
+function buildCompareHints(ref, mine) {
+  const hints = [];
+  if (!mine.sentences) return hints;
+  const refLen = ref.avgSentenceLen, myLen = mine.avgSentenceLen;
+  if (refLen && myLen) {
+    if (myLen > refLen + 8) hints.push({ tone: 'tip', html: `참고 글 평균 문장은 <b>${refLen}자</b>인데 지금 글은 <b>${myLen}자</b>예요 → 한 줄을 더 끊어 보세요.` });
+    else if (myLen < refLen - 8) hints.push({ tone: 'good', html: `참고 글 평균 문장(${refLen}자)보다 지금 글이 짧아요(지금 ${myLen}자) → 문장을 조금 이어 써도 자연스러워요.` });
+    else hints.push({ tone: 'good', html: `문장 길이가 참고 글과 비슷해요 (참고 ${refLen}자 · 지금 ${myLen}자).` });
+  }
+  const [refKey, refVal] = dominantTone(ref.tonePct);
+  const [myKey, myVal] = dominantTone(mine.tonePct);
+  if (ref.toneTotal && mine.toneTotal) {
+    if (refKey !== myKey && refVal - myVal >= 15) {
+      const alt = refKey === 'yo' ? '문장 끝을 "~해요 / ~네요 / ~같아요"로 바꿔 보세요.'
+        : refKey === 'da' ? '"~습니다 / ~입니다" 위주로 조금 더 단정하게 써 보세요.'
+        : refKey === 'gu' ? '"~더라고요 / ~거든요"처럼 말하듯 마무리해 보세요.'
+        : '문장 끝을 "~임 / ~함 / ~다"처럼 짧게 끊어 쓰는 음슴체를 섞어 보세요.';
+      hints.push({ tone: 'tone', html: `참고 글은 <b>${TONE_NAME[refKey]}</b> 비중이 <b>${refVal}%</b>로 높은데, 지금 글은 <b>${TONE_NAME[myKey]}</b> <b>${myVal}%</b>가 많아요 → ${alt}` });
+    } else {
+      hints.push({ tone: 'good', html: `말투가 참고 글과 잘 맞아요 (참고 ${TONE_NAME[refKey]} ${refVal}% · 지금 ${TONE_NAME[myKey]} ${myVal}%).` });
+    }
+  }
+  const refLaughRate = ref.chars ? ref.laugh / ref.chars * 100 : 0;
+  if (ref.laugh > 0 && mine.laugh === 0 && refLaughRate >= 0.15) {
+    hints.push({ tone: 'tip', html: `참고 글엔 웃음 표현(ㅋㅋ/ㅎㅎ)이 <b>${ref.laugh}번</b> 나오는데 지금 글엔 없어요 → 가볍게 한 번 넣어 보세요.` });
+  } else if (mine.laugh > ref.laugh * 2 + 2) {
+    hints.push({ tone: 'tip', html: `지금 글은 웃음 표현(ㅋㅋ/ㅎㅎ)이 <b>${mine.laugh}번</b>으로 참고 글(${ref.laugh}번)보다 많아요 → 조금 줄여도 좋아요.` });
+  }
+  if (ref.qRatio >= 50 && !/\?/.test(bodyEl.value.slice(-140))) {
+    hints.push({ tone: 'tip', html: `참고 글은 <b>${ref.qRatio}%</b>가 마무리 질문으로 끝나요 → 마지막 줄에 "다들 어떻게 보셨어요?" 같은 질문을 넣어 보세요.` });
+  }
+  if (Math.abs((mine.avgLinesPerPara || 0) - (ref.avgLinesPerPara || 0)) >= 2) {
+    hints.push({ tone: 'tip', html: `문단당 평균 줄 수가 참고 글은 <b>${ref.avgLinesPerPara}줄</b>, 지금 글은 <b>${mine.avgLinesPerPara}줄</b>이에요 → ${mine.avgLinesPerPara > ref.avgLinesPerPara ? '빈 줄로 문단을 한 번 더 나눠 보세요.' : '문단을 조금 더 이어 써도 좋아요.'}` });
+  }
+  if (ref.exclaim > 0 && mine.exclaim === 0 && ref.exclaim / Math.max(1, ref.sentences) >= 0.15) {
+    hints.push({ tone: 'tip', html: `참고 글엔 느낌표(!)가 <b>${ref.exclaim}번</b> 쓰였어요 → 신났던 부분에 !를 한 번 넣어 보세요.` });
+  } else if (mine.exclaim > ref.exclaim + 4) {
+    hints.push({ tone: 'tip', html: `지금 글은 느낌표(!)가 <b>${mine.exclaim}번</b>으로 참고 글(${ref.exclaim}번)보다 많아요 → 앞부분 몇 개만 남겨 보세요.` });
+  }
+  if (hints.length === 0) hints.push({ tone: 'good', html: '참고 글과 큰 차이가 없어요. 지금 흐름 그대로 올려도 좋아요!' });
+  return hints;
+}
+
+function renderCompare() {
+  const boxes = [$('#draft-compare'), $('#learn-compare')];
+  if (!boxes.some(Boolean)) return;
+  const body = bodyEl.value;
+  if (!learnedStyle) {
+    for (const box of boxes) {
+      if (!box) continue;
+      box.className = 'compare-box empty';
+      box.innerHTML = '참고 글을 학습하면 내 초안과 바로 비교해서 차이와 교정 힌트를 알려 드려요. (참고 글 학습 탭에서 붙여넣기)';
+    }
+    return;
+  }
+  if (body.trim().length < 20) {
+    for (const box of boxes) {
+      if (!box) continue;
+      box.className = 'compare-box empty';
+      box.innerHTML = '본문을 조금 더 적으면 참고 글과 실시간으로 비교해 드려요.';
+    }
+    return;
+  }
+  const mine = extractMetrics(body);
+  const hints = buildCompareHints(learnedStyle, mine);
+  const html = `<div class="compare-head"><span>내 초안 vs 참고 글 ${learnedStyle.count}개</span><span class="badge ok">비교 ${hints.length}개</span></div>` +
+    hints.map(h => `<div class="compare-row ${h.tone}">${h.html}</div>`).join('');
+  for (const box of boxes) {
+    if (!box) continue;
+    box.className = 'compare-box';
+    box.innerHTML = html;
+  }
 }
 
 function renderLearnedReport() {
@@ -919,32 +1618,71 @@ function renderLearnedReport() {
     badge.className = 'badge ok';
     badge.textContent = '기본 스텔라이브 카페 톤';
     rep.innerHTML = '<p class="hint" style="margin:0;">아직 직접 넣은 참고 글이 없어요. 왼쪽에 글을 넣고 학습 버튼을 누르면, <b>글 작성 · 코치</b> 탭에서 내 글을 실시간으로 비교해 조언해 드려요!</p>';
+    renderCompare();
     return;
   }
   const s = learnedStyle;
   badge.className = 'badge ok';
   badge.textContent = `참고 글 ${s.count}개 학습됨`;
-  const mainTone = s.yoRatio >= s.daRatio && s.yoRatio >= s.casualRatio
-    ? `친근 존댓말(~요/~네요) ${s.yoRatio}%`
-    : s.daRatio >= s.casualRatio
-      ? `단정 존댓말(~습니다) ${s.daRatio}%`
-      : `가벼운 구어체(음슴체/ㅋㅋ) ${s.casualRatio}%`;
   rep.innerHTML = `
     <div class="coach-item ok">
-      <div class="coach-head"><span>평균 한 줄 길이</span><span class="badge ok">${s.avgLineLen}자</span></div>
-      <div class="coach-msg">참고 글은 한 줄을 평균 ${s.avgLineLen}자 정도로 끊어 써요.</div>
+      <div class="coach-head"><span>말투 비율</span><span class="badge ok">${s.sentences}문장 분석</span></div>
+      <div class="tone-bars">${toneBarRows(s.tonePct)}</div>
+      <p class="tone-note">해요체 = ~요·~네요·~같아요 / 합니다체 = ~습니다·~입니다 / 구어체 = ~더라고요·~거든요·~듯</p>
     </div>
     <div class="coach-item ok">
-      <div class="coach-head"><span>대표 말투</span><span class="badge ok">${mainTone}</span></div>
-      <div class="coach-msg">~요/네요 ${s.yoRatio}% · ~습니다 ${s.daRatio}% · 가벼운 표현 ${s.casualRatio}%</div>
+      <div class="coach-head"><span>호흡·리듬</span><span class="badge ok">평균 문장 ${s.avgSentenceLen}자</span></div>
+      <div class="metric-grid">
+        <div class="metric"><small>평균 문장 길이</small><b>${s.avgSentenceLen}<span>자</span></b></div>
+        <div class="metric"><small>평균 한 줄 길이</small><b>${s.avgLineLen}<span>자</span></b></div>
+        <div class="metric"><small>문단당 평균 줄 수</small><b>${s.avgLinesPerPara}<span>줄</span></b></div>
+        <div class="metric"><small>빈 줄 비율</small><b>${s.blankRatio}<span>%</span></b></div>
+      </div>
+    </div>
+    <div class="coach-item ok">
+      <div class="coach-head"><span>감정 표현 빈도</span><span class="badge ok">글 ${s.chars}자 기준</span></div>
+      <div class="ending-chips">
+        <span class="ending-chip">느낌표 !<i>${s.exclaim}번</i></span>
+        <span class="ending-chip">물음표 ?<i>${s.question}번</i></span>
+        <span class="ending-chip">웃음 ㅋㅋ·ㅎㅎ<i>${s.laugh}번</i></span>
+        <span class="ending-chip">이모지<i>${s.emoji}개</i></span>
+      </div>
+    </div>
+    <div class="coach-item ok">
+      <div class="coach-head"><span>자주 쓰는 어미·표현 TOP 5</span></div>
+      <div class="ending-chips">${s.topEndings && s.topEndings.length ? s.topEndings.map(e => `<span class="ending-chip">${escHtml(e.text)}<i>${e.count}회</i></span>`).join('') : '<span class="hint">문장을 더 모으면 어미를 보여 드려요.</span>'}</div>
+      ${s.topWords && s.topWords.length ? `<div class="ending-chips" style="margin-top:6px;">${s.topWords.slice(0, 5).map(w => `<span class="ending-chip" style="background:#fff;">${escHtml(w)}</span>`).join('')}</div>` : ''}
     </div>
     <div class="coach-item ok">
       <div class="coach-head"><span>구성 습관</span><span class="badge ok">구분선 ${s.hrRatio}% · 질문 ${s.qRatio}%</span></div>
       <div class="coach-msg">${s.hasPastel ? '"파스텔" 호칭을 쓰는 스타일이에요.' : '호칭 없이 담백하게 시작하는 스타일이에요.'}</div>
     </div>
-    ${s.topWords.length ? `<div class="coach-item ok"><div class="coach-head"><span>자주 쓰는 단어</span></div><div class="coach-msg">${s.topWords.join(' · ')}</div></div>` : ''}
   `;
+  renderCompare();
 }
+
+function updateLearnCount() {
+  const el = $('#learn-count-hint');
+  if (!el) return;
+  const n = getSamplePosts($('#learn-input').value).length;
+  el.textContent = `구분선 === 기준으로 인식된 참고 글: ${n}개`;
+}
+
+$('#learn-input').addEventListener('input', updateLearnCount);
+
+$('#learn-file').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('#learn-input').value = String(reader.result || '').replace(/\r\n/g, '\n');
+    updateLearnCount();
+    $('#learn-status').textContent = `"${f.name}" 파일을 불러왔어요. 학습 버튼을 누르면 분석해 드려요.`;
+    toast('참고 글 파일을 불러왔어요');
+  };
+  reader.readAsText(f, 'utf-8');
+  e.target.value = '';
+});
 
 $('#btn-learn-save').addEventListener('click', () => {
   const raw = $('#learn-input').value.trim();
@@ -967,6 +1705,7 @@ $('#btn-learn-save').addEventListener('click', () => {
 $('#btn-learn-clear').addEventListener('click', () => {
   learnedStyle = null;
   $('#learn-input').value = '';
+  updateLearnCount();
   try {
     localStorage.removeItem('stella_cafe_samples');
     localStorage.removeItem('stella_cafe_style');
@@ -997,21 +1736,143 @@ try {
   bodyEl.value = DEFAULT_BODY;
 }
 
+// ============ POST TYPE (글 유형) ============
+let postType = 'free';
+try {
+  const savedType = localStorage.getItem('stella_cafe_post_type');
+  postType = savedType && POST_TYPES[savedType] ? savedType : inferPostType(titleEl.value, bodyEl.value);
+} catch {
+  postType = inferPostType(titleEl.value, bodyEl.value);
+}
+
+function renderTypeGuide() {
+  const guide = $('#type-guide');
+  if (!guide) return;
+  const postT = POST_TYPES[postType];
+  const board = getRecommendedBoard(postType, titleEl.value, bodyEl.value);
+  const checks = postT.checklist.map(c => ({ ok: c.re.test(bodyEl.value), msg: c.msg }));
+  guide.innerHTML =
+    `<div class="type-guide-head"><b>${postT.label} 글 가이드</b><span>추천 게시판 · ${escHtml(board)}</span></div>` +
+    `<p class="type-guide-mood">${postT.mood}</p>` +
+    `<ul class="type-guide-list">${checks.map(c => `<li class="${c.ok ? 'ok' : ''}">${escHtml(c.msg)}</li>`).join('')}</ul>`;
+  document.querySelectorAll('#type-chips .chip').forEach(ch => {
+    const on = ch.dataset.type === postType;
+    ch.classList.toggle('on', on);
+    ch.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function setPostType(key, save = true) {
+  if (!POST_TYPES[key]) return;
+  postType = key;
+  if (save) {
+    try { localStorage.setItem('stella_cafe_post_type', key); } catch {}
+  }
+  renderTypeGuide();
+  renderPreview();
+  analyzePost();
+}
+
+// ============ CAFE PREVIEW VIEW (PC / 모바일) ============
+let previewView = 'pc';
+try {
+  previewView = localStorage.getItem('stella_cafe_preview_view') === 'mobile' ? 'mobile' : 'pc';
+} catch {}
+
+function getTodayLabel() {
+  const d = new Date();
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+}
+
+function applyPreviewView(scrollToStart = false) {
+  const stage = $('#preview-stage');
+  if (!stage) return;
+  const isPc = previewView === 'pc';
+  stage.classList.toggle('pc', isPc);
+  stage.classList.toggle('mobile', !isPc);
+  const pcBtn = $('#view-pc'), moBtn = $('#view-mobile');
+  pcBtn.classList.toggle('on', isPc);
+  moBtn.classList.toggle('on', !isPc);
+  pcBtn.setAttribute('aria-pressed', String(isPc));
+  moBtn.setAttribute('aria-pressed', String(!isPc));
+  const hint = $('#preview-view-hint');
+  if (hint) {
+    hint.textContent = isPc
+      ? '네이버 카페 PC 게시글 기준 · 본문 폭 860px, 나눔고딕 15px, 줄간격 1.8'
+      : '네이버 카페 모바일 앱 기준 · 폭 375px, 본문 패딩 16px — 앱에서 줄이 어디서 끊기는지 확인해 보세요.';
+  }
+  const scroller = $('#preview-scroll');
+  if (scrollToStart) scroller.scrollLeft = 0;
+  const overflow = isPc && scroller.scrollWidth > scroller.clientWidth + 2;
+  const note = $('#preview-scroll-note');
+  if (note) note.hidden = !overflow;
+}
+
+function setPreviewView(view) {
+  previewView = view === 'mobile' ? 'mobile' : 'pc';
+  try { localStorage.setItem('stella_cafe_preview_view', previewView); } catch {}
+  applyPreviewView(true);
+}
+
 function renderPreview() {
   const box = $('#preview');
+  const title = titleEl.value.trim();
+  const body = bodyEl.value;
   box.innerHTML = '';
-  if (titleEl.value.trim()) {
-    const t = document.createElement('div');
-    t.className = 'cafe-title';
-    t.textContent = titleEl.value.trim();
-    box.appendChild(t);
+
+  const boardLine = document.createElement('div');
+  boardLine.className = 'cafe-board-line';
+  const b1 = document.createElement('span'); b1.textContent = '스텔라 카페';
+  const sep = document.createElement('span'); sep.className = 'cafe-board-sep'; sep.textContent = '›';
+  const b2 = document.createElement('span'); b2.textContent = getRecommendedBoard(postType, title, body);
+  boardLine.append(b1, sep, b2);
+  box.appendChild(boardLine);
+
+  const t = document.createElement('div');
+  t.className = 'cafe-title' + (title ? '' : ' cafe-title-empty');
+  t.textContent = title || '(제목을 입력하면 여기에 보여요)';
+  box.appendChild(t);
+
+  const meta = document.createElement('div');
+  meta.className = 'cafe-meta';
+  const avatar = document.createElement('span'); avatar.className = 'cafe-avatar'; avatar.textContent = '✦';
+  const author = document.createElement('span'); author.className = 'cafe-author'; author.textContent = '파스텔';
+  const dot = document.createElement('span'); dot.className = 'cafe-meta-dot'; dot.textContent = '·';
+  const date = document.createElement('span'); date.className = 'cafe-date'; date.textContent = getTodayLabel();
+  meta.append(avatar, author, dot, date);
+  box.appendChild(meta);
+
+  if (!body.trim()) {
+    const p = document.createElement('p');
+    p.className = 'cafe-line';
+    p.style.color = '#a6a0b6';
+    p.textContent = '본문을 입력하면 여기에 그대로 보여요.';
+    box.appendChild(p);
+    return;
   }
-  for (const raw of bodyEl.value.split('\n')) {
+
+  for (const raw of body.split('\n')) {
     const line = raw.trim();
-    if (/^[─━\-]{4,}$/.test(line)) {
+    if (/^(?:[─━\-]{4,}|={3,})$/.test(line)) {
       const hr = document.createElement('div');
       hr.className = 'cafe-hr';
       box.appendChild(hr);
+    } else if (/^\[.+\]$/.test(line) && /(사진|이미지|일러|캡처|팔레트|티저|캘린더|스크린샷)/.test(line)) {
+      const inner = line.slice(1, -1).trim();
+      const isRep = /대표/.test(inner);
+      const label = inner.replace(/\s*[-–·]?\s*대표\s*(설정|지정)?\s*$/, '').trim() || inner;
+      const ph = document.createElement('div');
+      ph.className = 'cafe-img-ph';
+      if (isRep) {
+        const rep = document.createElement('span');
+        rep.className = 'cafe-rep';
+        rep.textContent = '대표';
+        ph.appendChild(rep);
+      }
+      const txt = document.createElement('span');
+      txt.textContent = '🖼 ' + label;
+      ph.appendChild(txt);
+      box.appendChild(ph);
     } else if (/^\[.+\]$/.test(line)) {
       const tag = document.createElement('div');
       tag.className = 'cafe-tag';
@@ -1033,7 +1894,7 @@ function analyzePost() {
   let score = 100;
 
   for (const r of SPELL_RULES) {
-    if (r.re.test(body) || r.re.test(title)) {
+    if (regexHit(r.re, body) || regexHit(r.re, title)) {
       score -= r.kind === 'bad' ? 8 : 4;
       items.push({
         title: r.label,
@@ -1080,30 +1941,50 @@ function analyzePost() {
     score -= 6;
     items.push({ title: `긴 문장이 ${longLines.length}개 있어요`, badge: '가독성', kind: 'warn', msg: '모바일에선 2줄 넘어가면 답답해 보여요. 마침표나 쉼표에서 줄을 한 번 나눠 보세요.' });
   }
-  if (body.length > 140 && !/^[─━\-]{4,}$/m.test(body)) {
+  if (body.length > 140 && !/(?:[─━\-]{4,}|={3,})/m.test(body)) {
     score -= 4;
     items.push({ title: '구분선을 넣으면 보기 편해요', badge: '추천', kind: 'warn', msg: '주제가 바뀔 때 구분선을 넣어 보세요.' });
   }
   if (body.length > 120 && !/\?/.test(body.slice(-120))) {
     items.push({ title: '마무리에 질문을 한 줄 넣어 볼까요?', badge: '댓글 팁', kind: 'ok', msg: '"다들 어떻게 보시나요?" 같은 가벼운 질문이 댓글을 부르거든요.' });
   }
-  // 공식 카페 규칙 체크 (2024-04 / 2026-10 공지 기반)
+
+  // 글 유형별 체크리스트 (공개 카페 게시판 특성 기반)
+  const postT = POST_TYPES[postType];
+  let missingChecks = 0;
+  for (const c of postT.checklist) {
+    if (!c.re.test(body)) {
+      missingChecks++;
+      items.push({ title: `${postT.label} 체크리스트`, badge: '글 유형', kind: 'warn', msg: c.msg });
+    }
+  }
+  if (missingChecks) score -= Math.min(6, missingChecks * 2);
+
+  // 공식 카페 규칙 체크 (2024-04 / 2026-10 공지 기준)
   for (const rc of CAFE_RULE_CHECKS) {
     if (rc.re.test(title) || rc.re.test(body)) {
-      score -= rc.kind === 'bad' ? 12 : 5;
+      score -= rc.penalty !== undefined ? rc.penalty : (rc.kind === 'bad' ? 12 : 5);
       items.push({ title: rc.title, badge: rc.badge, kind: rc.kind, msg: rc.msg });
     }
   }
 
-  // AI 티 잡아내기
-  const foundAi = AI_TELLS.filter(w => body.includes(w) || title.includes(w));
-  if (foundAi.length) {
-    score -= Math.min(10, foundAi.length * 4);
+  // AI 티 잡아내기 (카페 팬 말투 대체안 제안)
+  const scanText = title + '\n' + body;
+  const foundAi = AI_TELLS.filter(tell => scanText.match(tell.re));
+  if (foundAi.length) score -= Math.min(12, foundAi.length * 4);
+  for (const tell of foundAi) {
     items.push({
-      title: `AI 티 나는 표현 감지 (${foundAi.slice(0, 3).join(', ')})`,
-      badge: '자연스럽게',
+      title: `AI 티 표현: ${tell.label}`,
+      badge: '말투 교정',
       kind: 'warn',
-      msg: '딱딱한 보고서 말투 대신 "개인적으로는 / 써 보니까 / 확실히"처럼 직접 말하는 느낌으로 바꿔 보세요.'
+      msg: `"${tell.label}" 대신 "${tell.alts.join('" / "')}"처럼 카페 팬 말투로 바꿔 보세요.`,
+      fix: () => {
+        const rep = tell.fix || (() => tell.alts[0]);
+        titleEl.value = titleEl.value.replace(tell.re, rep);
+        bodyEl.value = bodyEl.value.replace(tell.re, rep);
+        saveAndRender();
+        toast('카페 말투로 바꿨어요!');
+      }
     });
   }
 
@@ -1117,46 +1998,14 @@ function analyzePost() {
     });
   }
 
-  // 학습한 참고 글과 실시간 비교
-  if (learnedStyle && body.trim().length >= 30) {
-    const contentLines = body.split('\n').map(l => l.trim()).filter(l => l && !/^[─━\-]{4,}$/.test(l) && !/^\[.+\]$/.test(l));
-    const myAvg = contentLines.length ? Math.round(contentLines.reduce((a, l) => a + l.length, 0) / contentLines.length) : 0;
-    if (learnedStyle.avgLineLen > 0 && myAvg > learnedStyle.avgLineLen + 14) {
-      score -= 4;
-      items.push({
-        title: `참고 글보다 한 줄이 길어요 (나 ${myAvg}자 vs 참고 ${learnedStyle.avgLineLen}자)`,
-        badge: '말투 비교',
-        kind: 'warn',
-        msg: '참고한 카페 글처럼 마침표나 쉼표에서 줄을 한 번 더 나눠 주면 리듬감이 비슷해져요.'
-      });
-    }
-    const myYo = (body.match(/(요|네요|데요|가요|나요|죠|군요|어요|아요|해요|예요|이에요|더라고요|같아요|같네요)([.!~ㅎㅋ\s]|$)/g) || []).length;
-    const myDa = (body.match(/(습니다|입니다|됩니다|했습니다|있습니다|없습니다|봅니다|갑니다|드립니다)([.!~\s]|$)/g) || []).length;
-    const mySum = myYo + myDa || 1;
-    const myYoRatio = Math.round((myYo / mySum) * 100);
-    if (Math.abs(myYoRatio - learnedStyle.yoRatio) >= 35 && (myYo + myDa) >= 3) {
-      items.push({
-        title: `말투 비중이 참고 글과 달라요`,
-        badge: '말투 비교',
-        kind: 'ok',
-        msg: `참고 글은 ~요/네요 체가 ${learnedStyle.yoRatio}%인데, 지금 글은 ${myYoRatio}%예요. 더 자연스러운 쪽으로 맞춰 보세요.`
-      });
-    }
-  }
-
-  // 어울리는 카페 게시판 추천 (2026-12 크리에이터 카페 개편 기준)
-  const hitMember = MEMBERS.find(m => m !== '강지' && (title.includes(m) || body.includes(m)));
+  // 어울리는 카페 게시판 추천 (2026-12 크리에이터 카페 개편 + 글 유형 기준)
   if (title || body.trim().length > 20) {
-    let board = '자유게시판';
-    if (hitMember && /(후기|재밌|웃겼|방송|클립)/.test(title + body)) board = `${hitMember} 방송 후기 게시판`;
-    else if (hitMember) board = `${hitMember} 자유게시판`;
-    else if (/(정보|정리|일정|시간표|링크)/.test(title + body)) board = '정보글 게시판';
-    else if (/(소식|공지|티저|공개)/.test(title + body)) board = '스텔라 소식 게시판';
+    const board = getRecommendedBoard(postType, title, body);
     items.push({
       title: `추천 게시판: ${board}`,
       badge: '업로드 팁',
       kind: 'ok',
-      msg: '2026년 12월 개편된 멤버별 자유·후기 게시판에 맞춰 올리면 팬분들이 훨씬 잘 찾아봐요.'
+      msg: `"${postT.label}" 글 유형 기준 추천이에요. 글 유형을 바꾸면 추천 게시판도 바로 바뀝니다.`
     });
   }
 
@@ -1187,6 +2036,9 @@ function analyzePost() {
     }
     list.appendChild(el);
   }
+
+  renderTypeGuide();
+  renderCompare();
 }
 
 function saveAndRender() {
@@ -1212,6 +2064,14 @@ $('#align-left').addEventListener('click', () => {
   $('#align-center').classList.remove('on');
 });
 
+$('#view-pc').addEventListener('click', () => setPreviewView('pc'));
+$('#view-mobile').addEventListener('click', () => setPreviewView('mobile'));
+window.addEventListener('resize', () => applyPreviewView(false));
+
+document.querySelectorAll('#type-chips .chip').forEach(ch => {
+  ch.addEventListener('click', () => setPostType(ch.dataset.type));
+});
+
 document.querySelectorAll('#tpl-chips .chip').forEach(ch => {
   ch.addEventListener('click', () => {
     document.querySelectorAll('#tpl-chips .chip').forEach(c => c.classList.remove('on'));
@@ -1219,7 +2079,8 @@ document.querySelectorAll('#tpl-chips .chip').forEach(ch => {
     const tpl = TEMPLATES[ch.dataset.tpl];
     titleEl.value = tpl.title;
     bodyEl.value = tpl.body;
-    saveAndRender();
+    const tplType = ch.dataset.tpl === 'predict' ? 'predict' : ch.dataset.tpl === 'review' ? 'review' : 'free';
+    setPostType(tplType);
     toast('템플릿을 불러왔어요');
   });
 });
@@ -1227,7 +2088,7 @@ document.querySelectorAll('#tpl-chips .chip').forEach(ch => {
 $('#btn-fix').addEventListener('click', () => {
   let t = titleEl.value, b = bodyEl.value, cnt = 0;
   for (const r of SPELL_RULES) {
-    if (r.re.test(t) || r.re.test(b)) {
+    if (regexHit(r.re, t) || regexHit(r.re, b)) {
       t = t.replace(r.re, r.rep);
       b = b.replace(r.re, r.rep);
       cnt++;
@@ -1415,6 +2276,12 @@ $('#btn-auto-crop').addEventListener('click', () => {
   toast('검은 테두리를 자동으로 잘랐어요');
 });
 
+try {
+  const now = new Date();
+  $('#phone-time').textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+} catch {}
+updateLearnCount();
+applyPreviewView(false);
 renderLearnedReport();
 renderPreview();
 analyzePost();
